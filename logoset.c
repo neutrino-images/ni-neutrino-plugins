@@ -56,7 +56,9 @@ static unsigned char NCF_FILE[] = CONFIGDIR "/neutrino.conf";
 static unsigned char CFG_FILE[] = CONFIGDIR "/logomask.conf";
 static unsigned char AST_FILE[] = "/var/etc/init.d/S9L_logomask";
 static unsigned char AST_TEXT[] = "#!/bin/sh\n(sleep 20; logomask) &\n";
-unsigned char FONT[64] = FONTDIR "/pakenham.ttf";
+
+//freetype stuff
+unsigned char FONT[128] = FONTDIR "/neutrino.ttf";
 
 #define CL_VERSION  "1.5"
 #define MAX_MASK 16
