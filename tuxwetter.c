@@ -1427,7 +1427,7 @@ time_t atime;
 struct tm *sltime;
 char tun[8]="°C",sun[8]="km/h",dun[8]="km",pun[8]="hPa",iun[8]="mm/h", cun[20];
 
-	//recalculate wigth
+	//recalculate width
 	gicw += ((gicw%10) > OFFSET_SMALL ? OFFSET_MED-(gicw%10) : -(gicw%10)); //rounded table data width, needing for smoothed curves
 	gxw=gicw*column;
 	gxs=(wxw-gxw)/2;
