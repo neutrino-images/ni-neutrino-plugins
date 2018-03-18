@@ -22,7 +22,6 @@
 #include <config.h>
 #include "tuxcal.h"
 #include "rc_device.h"
-//#include <stdio.h>
 
 void read_neutrino_osd_conf(int *Ex,int *Sx,int *Ey, int *Sy)
 {
