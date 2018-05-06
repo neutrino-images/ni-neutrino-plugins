@@ -1,5 +1,4 @@
 #ifndef __logomask_H__
-
 #define __logomask_H__
 
 #ifdef HAVE_CONFIG_H
@@ -130,4 +129,4 @@ extern unsigned char *lfb, *lbb;
 extern struct fb_fix_screeninfo fix_screeninfo;
 extern struct fb_var_screeninfo var_screeninfo;
 
-#endif
+#endif //__logomask_H__
