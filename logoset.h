@@ -2,6 +2,8 @@
 
 #define __logomask_H__
 
+#include <config.h>
+
 #ifdef HAVE_CONFIG_H
 #include <config.h>
 #endif
