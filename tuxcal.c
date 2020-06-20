@@ -213,8 +213,8 @@ void ReadConf()
 		case 'E': osdidx=1; break;
 	}
 
-	if (!startdelay) startdelay = 30;												// default 30 seconds delay
-	if (!intervall) intervall = 1;													// default check every 1 second
+	if (!startdelay) startdelay = 30;		// default 30 seconds delay
+	if (!intervall) intervall = 1;			// default check every 1 second
 
 	// we have different skins
 	switch(skin){
@@ -284,7 +284,7 @@ int WriteConf()
 
 int ControlDaemon(int command)
 {
-	int fd_sock;																													// socket to daemon
+	int fd_sock;						// socket to daemon
 	struct sockaddr_un srvaddr;
 	socklen_t addrlen;
 
@@ -333,7 +333,7 @@ int ControlDaemon(int command)
 		case RELOAD_DB:
 		{
 			send(fd_sock, "R", 1, 0);
-		} break;			
+		} break;
 		
 		case TOGGLE_CLOCK:
 		{
@@ -391,7 +391,7 @@ int GetRCCode()
 				case KEY_MENU:		rccode = RC_DBOX;		break;
 				case KEY_HOME:		rccode = RC_HOME;		break;
 				case KEY_EXIT:		rccode = RC_HOME;		break;
-				case KEY_POWER:		rccode = RC_STANDBY;	break;
+				case KEY_POWER:		rccode = RC_STANDBY;		break;
 				default:
 					if ( ev.code > 0x7F )
 					{
@@ -442,7 +442,7 @@ int GetRCCode()
 			rc_last_code = KEY_RESERVED;
 		}
 	}
-	time(&tt);																	// read the actual time	
+	time(&tt);												// read the actual time
 	at = localtime(&tt);
 
 	rccode = -1;
@@ -473,7 +473,6 @@ int GetRCCode(/*int mode*/)
 		}
 	}
 
-
 	// Tastaturabfrage
 	ioctl(kb, FIONREAD, &bytesavail);
 	if (bytesavail>0)
@@ -484,27 +483,27 @@ int GetRCCode(/*int mode*/)
 		tch[bytesavail] = 0x00;
 		kbcode = tch[0];
 		LastKBCode = kbcode;
-		if (bytesavail == 1 && kbcode == 0x1b) { LastKey = RC_HOME ; rccode = -1  ; count = -1; return 1;} // ESC-Taste
-		if (bytesavail == 1 && kbcode == '\n') { LastKey = RC_OK   ; rccode = -1  ; count = -1; return 1;} // Enter-Taste
+		if (bytesavail == 1 && kbcode == 0x1b) { LastKey = RC_HOME ; rccode = -1  ; count = -1; return 1;}	// ESC-Taste
+		if (bytesavail == 1 && kbcode == '\n') { LastKey = RC_OK   ; rccode = -1  ; count = -1; return 1;}	// Enter-Taste
 		if (bytesavail == 1 && kbcode == '+' ) { LastKey = RC_PLUS ; rccode = -1  ; count = -1; return 1;}
 		if (bytesavail == 1 && kbcode == '-' ) { LastKey = RC_MINUS; rccode = -1  ; count = -1; return 1;}
 		if (bytesavail >= 3 && tch[0] == 0x1b && tch[1] == 0x5b)
 		{
-			if (tch[2] == 0x41 )                                    { kbcode = LastKBCode = 0x00; rccode = RC_UP        ; LastKey = rccode; count = -1; return 1; }// Cursortasten
-			if (tch[2] == 0x42 )                                    { kbcode = LastKBCode = 0x00; rccode = RC_DOWN      ; LastKey = rccode; count = -1; return 1; }// Cursortasten
-			if (tch[2] == 0x43 )                                    { kbcode = LastKBCode = 0x00; rccode = RC_RIGHT     ; LastKey = rccode; count = -1; return 1; }// Cursortasten
-			if (tch[2] == 0x44 )                                    { kbcode = LastKBCode = 0x00; rccode = RC_LEFT      ; LastKey = rccode; count = -1; return 1; }// Cursortasten
-			if (tch[2] == 0x33 && tch[3] == 0x7e)                   { kbcode = LastKBCode = 0x00; rccode = RC_MINUS     ; LastKey = rccode; count = -1; return 1; }// entf-Taste
-			if (tch[2] == 0x32 && tch[3] == 0x7e)                   { kbcode = LastKBCode = 0x00; rccode = RC_PLUS      ; LastKey = rccode; count = -1; return 1; }// einf-Taste
-			if (tch[2] == 0x35 && tch[3] == 0x7e)                   { kbcode = LastKBCode = 0x00; rccode = RC_PLUS      ; LastKey = rccode; count = -1; return 1; }// PgUp-Taste
-			if (tch[2] == 0x36 && tch[3] == 0x7e)                   { kbcode = LastKBCode = 0x00; rccode = RC_MINUS     ; LastKey = rccode; count = -1; return 1; }// PgDn-Taste
-			if (tch[2] == 0x5b && tch[3] == 0x45)                   { kbcode = LastKBCode = 0x00; rccode = RC_RED       ; LastKey = rccode; count = -1; return 1; }// F5-Taste
-			if (tch[2] == 0x31 && tch[3] == 0x37 && tch[4] == 0x7e) { kbcode = LastKBCode = 0x00; rccode = RC_GREEN     ; LastKey = rccode; count = -1; return 1; }// F6-Taste
-			if (tch[2] == 0x31 && tch[3] == 0x38 && tch[4] == 0x7e) { kbcode = LastKBCode = 0x00; rccode = RC_YELLOW    ; LastKey = rccode; count = -1; return 1; }// F7-Taste
-			if (tch[2] == 0x31 && tch[3] == 0x39 && tch[4] == 0x7e) { kbcode = LastKBCode = 0x00; rccode = RC_BLUE      ; LastKey = rccode; count = -1; return 1; }// F8-Taste
-			if (tch[2] == 0x32 && tch[3] == 0x30 && tch[4] == 0x7e) { kbcode = LastKBCode = 0x00; rccode = RC_DBOX      ; LastKey = rccode; count = -1; return 1; }// F9-Taste
-			if (tch[2] == 0x32 && tch[3] == 0x31 && tch[4] == 0x7e) { kbcode = LastKBCode = 0x00; rccode = RC_HELP      ; LastKey = rccode; count = -1; return 1; }// F10-Taste
-			if (tch[2] == 0x32 && tch[3] == 0x33 && tch[4] == 0x7e) { kbcode = LastKBCode = 0x00; rccode = RC_MUTE      ; LastKey = rccode; count = -1; return 1; }// F11-Taste
+			if (tch[2] == 0x41 )                                    { kbcode = LastKBCode = 0x00; rccode = RC_UP        ; LastKey = rccode; count = -1; return 1; }		// Cursortasten
+			if (tch[2] == 0x42 )                                    { kbcode = LastKBCode = 0x00; rccode = RC_DOWN      ; LastKey = rccode; count = -1; return 1; }		// Cursortasten
+			if (tch[2] == 0x43 )                                    { kbcode = LastKBCode = 0x00; rccode = RC_RIGHT     ; LastKey = rccode; count = -1; return 1; }		// Cursortasten
+			if (tch[2] == 0x44 )                                    { kbcode = LastKBCode = 0x00; rccode = RC_LEFT      ; LastKey = rccode; count = -1; return 1; }		// Cursortasten
+			if (tch[2] == 0x33 && tch[3] == 0x7e)                   { kbcode = LastKBCode = 0x00; rccode = RC_MINUS     ; LastKey = rccode; count = -1; return 1; }		// entf-Taste
+			if (tch[2] == 0x32 && tch[3] == 0x7e)                   { kbcode = LastKBCode = 0x00; rccode = RC_PLUS      ; LastKey = rccode; count = -1; return 1; }		// einf-Taste
+			if (tch[2] == 0x35 && tch[3] == 0x7e)                   { kbcode = LastKBCode = 0x00; rccode = RC_PLUS      ; LastKey = rccode; count = -1; return 1; }		// PgUp-Taste
+			if (tch[2] == 0x36 && tch[3] == 0x7e)                   { kbcode = LastKBCode = 0x00; rccode = RC_MINUS     ; LastKey = rccode; count = -1; return 1; }		// PgDn-Taste
+			if (tch[2] == 0x5b && tch[3] == 0x45)                   { kbcode = LastKBCode = 0x00; rccode = RC_RED       ; LastKey = rccode; count = -1; return 1; }		// F5-Taste
+			if (tch[2] == 0x31 && tch[3] == 0x37 && tch[4] == 0x7e) { kbcode = LastKBCode = 0x00; rccode = RC_GREEN     ; LastKey = rccode; count = -1; return 1; }		// F6-Taste
+			if (tch[2] == 0x31 && tch[3] == 0x38 && tch[4] == 0x7e) { kbcode = LastKBCode = 0x00; rccode = RC_YELLOW    ; LastKey = rccode; count = -1; return 1; }		// F7-Taste
+			if (tch[2] == 0x31 && tch[3] == 0x39 && tch[4] == 0x7e) { kbcode = LastKBCode = 0x00; rccode = RC_BLUE      ; LastKey = rccode; count = -1; return 1; }		// F8-Taste
+			if (tch[2] == 0x32 && tch[3] == 0x30 && tch[4] == 0x7e) { kbcode = LastKBCode = 0x00; rccode = RC_DBOX      ; LastKey = rccode; count = -1; return 1; }		// F9-Taste
+			if (tch[2] == 0x32 && tch[3] == 0x31 && tch[4] == 0x7e) { kbcode = LastKBCode = 0x00; rccode = RC_HELP      ; LastKey = rccode; count = -1; return 1; }		// F10-Taste
+			if (tch[2] == 0x32 && tch[3] == 0x33 && tch[4] == 0x7e) { kbcode = LastKBCode = 0x00; rccode = RC_MUTE      ; LastKey = rccode; count = -1; return 1; }		// F11-Taste
 		}
 #if 0
 		if (mode == RC_EDIT)
@@ -582,27 +581,27 @@ int GetRCCode(/*int mode*/)
 				case KEY_LEFT:		rccode = RC_LEFT;		break;
 				case KEY_RIGHT:		rccode = RC_RIGHT;		break;
 				case KEY_OK:		rccode = RC_OK;			break;
-				case KEY_0:			rccode = RC_0;			break;
-				case KEY_1:			rccode = RC_1;			break;
-				case KEY_2:			rccode = RC_2;			break;
-				case KEY_3:			rccode = RC_3;			break;
-				case KEY_4:			rccode = RC_4;			break;
-				case KEY_5:			rccode = RC_5;			break;
-				case KEY_6:			rccode = RC_6;			break;
-				case KEY_7:			rccode = RC_7;			break;
-				case KEY_8:			rccode = RC_8;			break;
-				case KEY_9:			rccode = RC_9;			break;
+				case KEY_0:		rccode = RC_0;			break;
+				case KEY_1:		rccode = RC_1;			break;
+				case KEY_2:		rccode = RC_2;			break;
+				case KEY_3:		rccode = RC_3;			break;
+				case KEY_4:		rccode = RC_4;			break;
+				case KEY_5:		rccode = RC_5;			break;
+				case KEY_6:		rccode = RC_6;			break;
+				case KEY_7:		rccode = RC_7;			break;
+				case KEY_8:		rccode = RC_8;			break;
+				case KEY_9:		rccode = RC_9;			break;
 				case KEY_RED:		rccode = RC_RED;		break;
 				case KEY_GREEN:		rccode = RC_GREEN;		break;
 				case KEY_YELLOW:	rccode = RC_YELLOW;		break;
 				case KEY_BLUE:		rccode = RC_BLUE;		break;
 				case KEY_VOLUMEUP:	rccode = RC_PLUS;		break;
-				case KEY_VOLUMEDOWN:rccode = RC_MINUS;		break;
+				case KEY_VOLUMEDOWN:	rccode = RC_MINUS;		break;
 				case KEY_MUTE:		rccode = RC_MUTE;		break;
 				case KEY_HELP:		rccode = RC_HELP;		break;
 				case KEY_SETUP:		rccode = RC_DBOX;		break;
 				case KEY_HOME:		rccode = RC_HOME;		break;
-				case KEY_POWER:		rccode = RC_STANDBY;	break;
+				case KEY_POWER:		rccode = RC_STANDBY;		break;
 			}
 			return 1;
 		}
@@ -612,7 +611,7 @@ int GetRCCode(/*int mode*/)
 		}
 		return 0;
 	}
-	time(&tt);																	// read the actual time	
+	time(&tt);												// read the actual time
 	at = localtime(&tt);
 
 	rccode = -1;
@@ -651,6 +650,7 @@ int RenderChar(FT_ULong currentchar, int _sx, int _sy, int _ex, int color)
 	FT_Vector kerning;
 	FTC_Node anode;
 	currentchar=currentchar & 0xFF;
+
 	//load char
 	if (!(glyphindex = FT_Get_Char_Index(face, currentchar)))
 	{
@@ -676,9 +676,9 @@ int RenderChar(FT_ULong currentchar, int _sx, int _sy, int _ex, int color)
 	}
 
 	// render char
-	if (color != -1) 																			// don't render char, return charwidth only 
+	if (color != -1)								// don't render char, return charwidth only
 	{
-		if (_sx + sbit->xadvance >= _ex) return -1; 					// limit to maxwidth 
+		if (_sx + sbit->xadvance >= _ex) return -1; 				// limit to maxwidth
 
 		for (row = 0; row < sbit->height; row++)
 		{
@@ -688,7 +688,7 @@ int RenderChar(FT_ULong currentchar, int _sx, int _sy, int _ex, int color)
 				{
 					if (pitch*8 + 7-bit >= sbit->width)
 					{
-						break; 																			// render needed bits only 
+						break;					// render needed bits only
 					}
 
 					if ((sbit->buffer[row * sbit->pitch + pitch]) & 1<<bit)
@@ -713,7 +713,6 @@ int RenderChar(FT_ULong currentchar, int _sx, int _sy, int _ex, int color)
  ******************************************************************************/
 /*!
  * calculate used pixels on screen for output
- 
 */
 int GetStringLen( char *string)
 {
@@ -737,7 +736,6 @@ int GetStringLen( char *string)
  ******************************************************************************/
 /*!
  * render a string to the screen
- 
 */
 void RenderString(const char *string, int _sx, int _sy, int maxwidth, int layout, int size, int color)
 {
@@ -772,7 +770,8 @@ void RenderString(const char *string, int _sx, int _sy, int maxwidth, int layout
 				{
 					_sx += (maxwidth - stringlen)/2;
 				} 
-			} break;
+			}
+			break;
 
 			case FIXEDRIGHT:
 				stringlen = (desc.width/2) * strlen(string);
@@ -782,7 +781,8 @@ void RenderString(const char *string, int _sx, int _sy, int maxwidth, int layout
 				{
 					_sx += maxwidth - stringlen;
 				}
-			} break;		
+			}
+			break;
 		}
 	}
 
@@ -794,7 +794,7 @@ void RenderString(const char *string, int _sx, int _sy, int maxwidth, int layout
 
 	while (*string != '\0')
 	{
-		if ((charwidth = RenderChar(*string, _sx, _sy, _ex, color)) == -1)  return; // string > maxwidth 
+		if ((charwidth = RenderChar(*string, _sx, _sy, _ex, color)) == -1)  return;	// string > maxwidth
 
 		if ((layout == FIXEDLEFT) || (layout == FIXEDCENTER) || (layout == FIXEDRIGHT))
 			_sx += (desc.width/2);
@@ -814,9 +814,9 @@ void RenderString(const char *string, int _sx, int _sy, int maxwidth, int layout
  \param sy		: startposition y
  \param ex		: endposition x
  \param ey		: endposition y
- \param mode	: mode for painting (FILL or GRID)
- \param color	: color to paint with
- \return      : none
+ \param mode		: mode for painting (FILL or GRID)
+ \param color		: color to paint with
+ \return		: none
 */
 void RenderBox ( int _sx, int _sy, int _ex, int _ey, int mode, int color )
 {
@@ -837,7 +837,6 @@ void RenderBox ( int _sx, int _sy, int _ex, int _ey, int mode, int color )
 	else
 	{
 		// hor lines
-
 		for ( loop = _sx; loop <= _ex; loop++ )
 		{
 			memcpy ( lbb + startx*4+loop*4 + fix_screeninfo.line_length* ( _sy+starty ), bgra[color+skin_offset], 4 );
@@ -847,7 +846,6 @@ void RenderBox ( int _sx, int _sy, int _ex, int _ey, int mode, int color )
 		}
 
 		// columns
-
 		for ( loop = _sy; loop <= _ey; loop++ )
 		{
 			memcpy ( lbb + startx*4+_sx*4 + fix_screeninfo.line_length* ( loop+starty ), bgra[color+skin_offset], 4 );
@@ -863,16 +861,15 @@ void RenderBox ( int _sx, int _sy, int _ex, int _ey, int mode, int color )
  ******************************************************************************/
 /*!
  * render a integer to the screen
- 
 */
 void RenderInt(const char *string, int _sx, int _sy, int maxwidth, int layout, int size, int color, int colorgrid, int colorfill)
 {
 	int x,y,cx,cy;
 	int sizey=FONTSIZE_NORMAL;
-	
+
 	if (size==SMALL) sizey=FONTSIZE_SMALL;
 	else if (size==BIG) sizey=FONTSIZE_BIG;
-	
+
 	x=_sx-5;
 	y=_sy-sizey+8;
 	cx=x+maxwidth+3;
@@ -891,9 +888,9 @@ void RenderInt(const char *string, int _sx, int _sy, int maxwidth, int layout, i
  
  \param sx		: startposition x
  \param sy		: startposition y
- \param color	: color to paint with
- \param iType	: index for the object to paint
- \return      : none
+ \param color		: color to paint with
+ \param iType		: index for the object to paint
+ \return		: none
 */
 void RenderSObject(int _sx, int _sy, int color, int iType)
 {
@@ -909,13 +906,12 @@ void RenderSObject(int _sx, int _sy, int color, int iType)
 	if (iType == OBJ_CLOCK) pObj=symbolclock;
 
 	// render
-	for (y = 0; y < OBJ_SY; y++)					// for all columns
-	{	
-		for (x = 0; x < OBJ_SX; x++)				// for all lines
+	for (y = 0; y < OBJ_SY; y++)			// for all columns
+	{
+		for (x = 0; x < OBJ_SX; x++)		// for all lines
 		{
-			if (*pObj++)	// only paint if mask-value set
+			if (*pObj++)			// only paint if mask-value set
 				memcpy(lbb + startx*4 + _sx*4 + x*4 + fix_screeninfo.line_length*(starty + _sy + y), bgra[color+skin_offset], 4);
-
 		}
 	}
 }
@@ -929,7 +925,7 @@ void RenderSObject(int _sx, int _sy, int color, int iType)
  
  \param	header		:	text which is displayed in the header of the messagebox
  \param	question	:	the text (question)
- \return  				: 1:OK/Yes  0:Exit/No
+ \return  		:	1:OK/Yes  0:Exit/No
 */
 int MessageBox(char* header, char* question)
 {
@@ -938,12 +934,12 @@ int MessageBox(char* header, char* question)
 	RenderBox(MSGBOX_SX, HEADERSTART, MSGBOX_EX, MSGBOX_EY, FILL, SKIN1);
 	RenderBox(MSGBOX_SX, MSGBOX_SY, MSGBOX_EX, MSGBOX_EY, GRID, SKIN2);
 	RenderBox(MSGBOX_SX, HEADERSTART, MSGBOX_EX, MSGBOX_EY, GRID, SKIN2);
-  
+
 	// render the strings
 	RenderString(header, MSGBOX_SX+2, HEADERTEXTSTART, TEXTWIDTH, CENTER, BIG, ORANGE);
 	RenderString(question, MSGBOX_SX+2, TEXTSTART, TEXTWIDTH, CENTER, BIG, WHITE);
-   
-  // paint the buttons
+
+	// paint the buttons
 	RenderBox(BUTTONSX, BUTTONSY, BUTTONSX+BUTTONX, BUTTONSY+FONTSIZE_SMALL, FILL, SKIN2);
 	RenderString(( char* )"OK", BUTTONSX+2, BUTTONSY+FONTSIZE_SMALL-5, BUTTONX-4, CENTER, SMALL, WHITE);
 	RenderBox(BUTTONSX+2*BUTTONX, BUTTONSY, BUTTONSX+3*BUTTONX, BUTTONSY+FONTSIZE_SMALL, FILL, SKIN2);
@@ -959,14 +955,14 @@ int MessageBox(char* header, char* question)
 		// OK or RETURN
 		if ( rccode == RC_OK )
 		{
-			rccode = -1;											// forget the pressed key
-			return 1;													// return YES
+			rccode = -1;			// forget the pressed key
+			return 1;			// return YES
 		}
 		// HOME or EXIT == NO
 		if ( rccode == RC_HOME )
 		{
-			rccode = -1;											// forget the pressed key
-			return 0;													// return NO
+			rccode = -1;			// forget the pressed key
+			return 0;			// return NO
 		}
 	}
 	return 0;
@@ -977,7 +973,6 @@ int MessageBox(char* header, char* question)
  ******************************************************************************/
 /*!
  * output a message in a window on the screen
- 
 */
 void ShowMessage(int message)
 {
@@ -1034,7 +1029,7 @@ void ShowMessage(int message)
  \param pEvt			: EVT_DB* pointer to event-object
  \param iEditLine	: line just being edited
  \param iEditCol	: column in line just being edited
- \return					: none
+ \return		: none
 */
 int* PaintEdit(EVT_DB* pEvt, int iEditLine, int iEditCol)
 {
@@ -1042,13 +1037,13 @@ int* PaintEdit(EVT_DB* pEvt, int iEditLine, int iEditCol)
 	int x, y, l, t, r, b;
 	int iColor=RED;
 	int* pIEdit=NULL;
-	
+
 	// background (just for testing)
 	RenderBox(0, 0, MAXSCREEN_X, MAXSCREEN_Y, FILL, GREY);
-  // sprintf(info,"%d %d %d %d %d %d",last,start,end,akt,sel,infolines);
-  // RenderString(info,0,GRIDLINE-2,MAXSCREEN_X-4, LEFT, SMALL, GREY);
-  // return;
-	
+	// sprintf(info,"%d %d %d %d %d %d",last,start,end,akt,sel,infolines);
+	// RenderString(info,0,GRIDLINE-2,MAXSCREEN_X-4, LEFT, SMALL, GREY);
+	// return;
+
 	// header (paint date)
 	RenderBox(0, 0, MAXSCREEN_X,GRIDLINE, FILL, SKIN3);
 	RenderBox(0, 0, MAXSCREEN_X,GRIDLINE, GRID, SKIN2);
@@ -1059,15 +1054,15 @@ int* PaintEdit(EVT_DB* pEvt, int iEditLine, int iEditCol)
 
 	int iY=2*GRIDLINE;
 	int iX=EDITX;
-	
+
 	RenderString(infotype[pEvt->type-1][osdidx],20,iY,MAXSCREEN_X-4,LEFT,NORMAL,RED);
 	iY+=GRIDLINE;
-	
+
 	int i;
 	int *pint=NULL;
 	int colorfill=WHITE;
 	int iStrLen=0;
-	
+
 	for (i=1;i<11;i++)
 	{
 		switch (i)
@@ -1093,7 +1088,7 @@ int* PaintEdit(EVT_DB* pEvt, int iEditLine, int iEditCol)
 					iStrLen=1;
 				}
 				else pint=NULL;
-				break;	
+				break;
 			case 4:
 				iX+=FONTSIZE_NORMAL*4;
 				if (pEvt->hour!=-1)
@@ -1108,8 +1103,7 @@ int* PaintEdit(EVT_DB* pEvt, int iEditLine, int iEditCol)
 				if (pEvt->hour!=-1)	pint=&pEvt->min;
 				else pint=NULL;
 				break;
-								
-			case 6:				
+			case 6:
 				iX=EDITX;
 				if (pEvt->type == PERIOD)
 				{
@@ -1124,7 +1118,7 @@ int* PaintEdit(EVT_DB* pEvt, int iEditLine, int iEditCol)
 					i=10;
 					pint=NULL;
 					break;
-				}				
+				}
 				iStrLen=0;
 				pint=&pEvt->eday;
 				break;
@@ -1140,7 +1134,7 @@ int* PaintEdit(EVT_DB* pEvt, int iEditLine, int iEditCol)
 					iStrLen=1;
 				}
 				else pint=NULL;
-				break;	
+				break;
 			case 9:
 				iX+=FONTSIZE_NORMAL*4;
 				if (pEvt->ehour!=-1)
@@ -1152,7 +1146,7 @@ int* PaintEdit(EVT_DB* pEvt, int iEditLine, int iEditCol)
 				break;
 			case 10:
 				iX+=FONTSIZE_NORMAL*3;
-				if (pEvt->ehour!=-1)	pint=&pEvt->emin;
+				if (pEvt->ehour!=-1) pint=&pEvt->emin;
 				else pint=NULL;
 				break;
 		}
@@ -1172,7 +1166,7 @@ int* PaintEdit(EVT_DB* pEvt, int iEditLine, int iEditCol)
 			}
 		}
 	}
-		
+
 	iY+=2*GRIDLINE;
 	if (iEditLine==11) colorfill=YELLOW;
 	else colorfill=WHITE;
@@ -1185,7 +1179,7 @@ int* PaintEdit(EVT_DB* pEvt, int iEditLine, int iEditCol)
 		info[1]=0;	
 		RenderInt(info, EDITX+5+((iEditCol-((iEditCol>=MAXINFOEDITLEN/2)?MAXINFOEDITLEN/2:0))*FONTSIZE_NORMAL/2), iY+((iEditCol>=MAXINFOEDITLEN/2)?GRIDLINE:0), FONTSIZE_NORMAL/2, FIXEDLEFT, NORMAL, WHITE, TRANSP, BLUE);
 	}
-	
+
 	// footer (paint buttons, function-keys)
 	RenderBox(0, EDITFOOTER_Y, MAXSCREEN_X,MAXSCREEN_Y, FILL, SKIN3);
 	RenderBox(0, EDITFOOTER_Y, MAXSCREEN_X,MAXSCREEN_Y, GRID, SKIN2);
@@ -1196,7 +1190,7 @@ int* PaintEdit(EVT_DB* pEvt, int iEditLine, int iEditCol)
 
 		l=20 + 3*(KEYBOX_WIDTH+KEYBOX_SPACE);
 		r=20 + 3*(KEYBOX_WIDTH+KEYBOX_SPACE)+KEYBOX_WIDTH;
-		
+
 		switch (y)
 		{
 			case 0: iColor=RED; break;
@@ -1251,7 +1245,7 @@ int CheckEvent(EVT_DB* pEvt)
 {
 	EVT_DB evtsic;
 	memcpy(&evtsic,pEvt,sizeof(EVT_DB)-MAXINFOLEN);
-	
+
 	int iLeapYear=0;
 	if (pEvt->month<1) pEvt->month=1;
 	if (pEvt->month>12) pEvt->month=12;
@@ -1269,28 +1263,28 @@ int CheckEvent(EVT_DB* pEvt)
 		if (pEvt->min<0) pEvt->min=0;
 		if (pEvt->min>59) pEvt->min=59;
 	}
-	
+
 	if (pEvt->type==PERIOD)
 	{
 		iLeapYear=0;
-  	if (pEvt->emonth<1) pEvt->emonth=1;
-  	if (pEvt->emonth>12) pEvt->emonth=12;
-  	if (pEvt->eyear!=0)
-  	{
-  		if (pEvt->eyear<1700) pEvt->eyear=1700;
-  		if (pEvt->eyear>2299) pEvt->eyear=2299;
-  		iLeapYear=LeapYear(pEvt->eyear);
-  	}
-  	if (pEvt->eday<1) pEvt->eday=1;
-  	if (pEvt->eday>monthdays[iLeapYear][pEvt->emonth-1]) pEvt->eday=monthdays[iLeapYear][pEvt->emonth-1];
-  	if (pEvt->ehour>=0)
-  	{
-  		if (pEvt->ehour>23) pEvt->ehour=23;
-  		if (pEvt->emin<0) pEvt->emin=0;
-  		if (pEvt->emin>59) pEvt->emin=59;
-  	}
+		if (pEvt->emonth<1) pEvt->emonth=1;
+		if (pEvt->emonth>12) pEvt->emonth=12;
+		if (pEvt->eyear!=0)
+		{
+			if (pEvt->eyear<1700) pEvt->eyear=1700;
+			if (pEvt->eyear>2299) pEvt->eyear=2299;
+			iLeapYear=LeapYear(pEvt->eyear);
+		}
+		if (pEvt->eday<1) pEvt->eday=1;
+		if (pEvt->eday>monthdays[iLeapYear][pEvt->emonth-1]) pEvt->eday=monthdays[iLeapYear][pEvt->emonth-1];
+		if (pEvt->ehour>=0)
+		{
+			if (pEvt->ehour>23) pEvt->ehour=23;
+			if (pEvt->emin<0) pEvt->emin=0;
+			if (pEvt->emin>59) pEvt->emin=59;
+		}
 	}
-	
+
 	if (memcmp(&evtsic,pEvt,sizeof(EVT_DB)-MAXINFOLEN)) return 0;
 	return 1;
 }
@@ -1317,47 +1311,47 @@ int Edit(EVT_DB* pEvt)
 	int iKeyboardMode=0;
 	char info[80];
 	int iShortTimer=0;
-	
+
 	// render the output for the current event, return the pointer to the selected
 	// integer-value, NULL if none selected
-	pEditInt=PaintEdit(pEvt, iEditLine, iEditCol);	
-	
+	pEditInt=PaintEdit(pEvt, iEditLine, iEditCol);
+
 	// act on key-input
 	while (1)
 	{
 		GetRCCode();
-		tmprc=rccode;	
-		rccode = 0xFFFF;	
-		if (iShortTimer>1) iShortTimer--;											// timer for going one pos to the right
-		if ((tmprc == 0xFFFF) && (iShortTimer!=1)) continue;	// only do something if a key was pressed
+		tmprc=rccode;
+		rccode = 0xFFFF;
+		if (iShortTimer>1) iShortTimer--;										// timer for going one pos to the right
+		if ((tmprc == 0xFFFF) && (iShortTimer!=1)) continue;								// only do something if a key was pressed
 		
 		// first calculate how many characters we have in the selected field
 		// also calculate the multiplier needed for changing an integer value
-		if ((iEditLine==3) || (iEditLine==8)) 								// field 3 and 8 are for the years
+		if ((iEditLine==3) || (iEditLine==8))										// field 3 and 8 are for the years
 		{
-			iTypeInt=4;																					// 4 char value
+			iTypeInt=4;												// 4 char value
 			iFmtIdx=1;
 			if (iEditCol==0) iMultipl=1000;
 			if (iEditCol==1) iMultipl=100;
 			if (iEditCol==2) iMultipl=10;
 			if (iEditCol==3) iMultipl=1;
 		}
-		else if (iEditLine==11) iTypeInt=strlen(pEvt->info);	// filed 11 represents the info-string
-		else 																									// all others are 2-character integer values
+		else if (iEditLine==11) iTypeInt=strlen(pEvt->info);								// filed 11 represents the info-string
+		else														// all others are 2-character integer values
 		{
-			iTypeInt=2;																					// 2 char value
+			iTypeInt=2;												// 2 char value
 			iFmtIdx=0;
 			if (iEditCol==0) iMultipl=10;
 			if (iEditCol==1) iMultipl=1;
 		}
-		
-		iGotoRight=0;																					// the procedure go stepping one position to the right
-																													// is outside the next switch, so we use a flag to trigger it
-		
+
+		iGotoRight=0;													// the procedure go stepping one position to the right
+																// is outside the next switch, so we use a flag to trigger it
+
 		// no act on the pressed key
 		switch (tmprc)
 		{
-			case RC_CAPSLOCK:																							// toogle the mode for using the keyboard
+			case RC_CAPSLOCK:											// toogle the mode for using the keyboard
 			case RC_ON:
 				if (iKeyboardMode) iKeyboardMode=0;
 				else iKeyboardMode=1;
@@ -1365,15 +1359,15 @@ int Edit(EVT_DB* pEvt)
 
 			// cursor-up, moves the selected line up
 			case RC_UP:
-				if ((iEditLine==11) && (pEvt->type==PERIOD)) iEditLine=6;		// if we have an end-date, select this line
-				else iEditLine=1;																						// else select first field
+				if ((iEditLine==11) && (pEvt->type==PERIOD)) iEditLine=6;					// if we have an end-date, select this line
+				else iEditLine=1;										// else select first field
 				iEditCol=0;
 			break;
 
 			// cursor-down, moves the selected line up
 			case RC_DOWN:
-				if ((iEditLine==1) && (pEvt->type==PERIOD)) iEditLine=6;		// if we have an end-date, select this line
-				else iEditLine=11;																					// else select last field
+				if ((iEditLine==1) && (pEvt->type==PERIOD)) iEditLine=6;					// if we have an end-date, select this line
+				else iEditLine=11;										// else select last field
 				iEditCol=0;
 			break;
 
@@ -1383,53 +1377,53 @@ int Edit(EVT_DB* pEvt)
 			break;
 
 			// cursor left, selects previous character or the previous field
-			case RC_LEFT:		
-				if (--iEditCol<0) 																					// we steped outside the field
+			case RC_LEFT:
+				if (--iEditCol<0)										// we steped outside the field
 				{
-					iEditLine--;																							// go one-field back
-					if (iEditLine==10) iEditLine=11;													// but stay in the info-field
-					if ((iEditLine==8) && (pEvt->eyear==0)) iEditLine=7;			// if we have no end-year
-					if (iEditLine==5) iEditLine=6;														// don't leave the end-date line
-					if ((iEditLine==3) && (pEvt->year==0)) iEditLine=2;				// if we have no start-year
-					if (iEditLine<1) iEditLine=1;															// don't leave outside or index
-					iEditCol=0;																								// start at first column in the new field
+					iEditLine--;										// go one-field back
+					if (iEditLine==10) iEditLine=11;							// but stay in the info-field
+					if ((iEditLine==8) && (pEvt->eyear==0)) iEditLine=7;					// if we have no end-year
+					if (iEditLine==5) iEditLine=6;								// don't leave the end-date line
+					if ((iEditLine==3) && (pEvt->year==0)) iEditLine=2;					// if we have no start-year
+					if (iEditLine<1) iEditLine=1;								// don't leave outside or index
+					iEditCol=0;										// start at first column in the new field
 				}
 			break;
 
 			// plus, increment the currently selected field
 			case RC_PLUS:
-				if (pEditInt!=NULL)																					// do we have an integer selected
+				if (pEditInt!=NULL)										// do we have an integer selected
 				{
 					*pEditInt+=iMultipl;
-					if ((iTypeInt==4) && (*pEditInt>=10000)) *pEditInt-=10000;// check for maximum
-					if ((iTypeInt==2) && (*pEditInt>=100)) *pEditInt-=100;		// check for maximum
+					if ((iTypeInt==4) && (*pEditInt>=10000)) *pEditInt-=10000;				// check for maximum
+					if ((iTypeInt==2) && (*pEditInt>=100)) *pEditInt-=100;					// check for maximum
 				} 
 				else
 				{
-					if (++pEvt->info[iEditCol]>126) pEvt->info[iEditCol]=32;	// cycle through 32-126
+					if (++pEvt->info[iEditCol]>126) pEvt->info[iEditCol]=32;				// cycle through 32-126
 				}
 			break;
 
 			// minus, decrement the currently selected field
 			case RC_MINUS:
-				if (pEditInt!=NULL)																					// do we have an integer selected
+				if (pEditInt!=NULL)										// do we have an integer selected
 				{
 					*pEditInt-=iMultipl;
-					if (*pEditInt<0) *pEditInt+=(iMultipl*10);								// check for minimum
+					if (*pEditInt<0) *pEditInt+=(iMultipl*10);						// check for minimum
 				}
 				else
 				{
-					if (--pEvt->info[iEditCol]<32) pEvt->info[iEditCol]=126;	// cycle through 32-126
+					if (--pEvt->info[iEditCol]<32) pEvt->info[iEditCol]=126;				// cycle through 32-126
 				}
-			break;			
+			break;
 
 			// toogle through different types, select and deselect the needed fields
 			// cycle: BRITHDAY -> EVENT -> PERIOD -> HOLIDAY -> BIRTHDAY
 			case RC_RED:
 			{
-				iEditCol=0;																									// in any case select the first char
-				if (pEvt->type==BIRTHDAY) pEvt->type=EVENT;									// change to EVENT, we have all fieds we need
-				else if (pEvt->type==EVENT) 																// change to period, we have to enable the end-date/time
+				iEditCol=0;											// in any case select the first char
+				if (pEvt->type==BIRTHDAY) pEvt->type=EVENT;							// change to EVENT, we have all fieds we need
+				else if (pEvt->type==EVENT) 									// change to period, we have to enable the end-date/time
 				{
 					pEvt->type=PERIOD;
 					pEvt->eyear=pEvt->year;
@@ -1438,7 +1432,7 @@ int Edit(EVT_DB* pEvt)
 					pEvt->ehour=pEvt->hour;
 					pEvt->emin=pEvt->min;
 				}
-				else if (pEvt->type==PERIOD)																// change to HOLIDAY, we have no end-date/time and no starttime
+				else if (pEvt->type==PERIOD)									// change to HOLIDAY, we have no end-date/time and no starttime
 				{
 					pEvt->type=HOLIDAY;
 					if (pEvt->year==0) pEvt->year=tShow_year;
@@ -1446,46 +1440,46 @@ int Edit(EVT_DB* pEvt)
 					pEvt->hour=-1;
 					pEvt->ehour=-1;
 				}
-				else if (pEvt->type==HOLIDAY)																// change to BIRTHDAY, birthdays should have a year
+				else if (pEvt->type==HOLIDAY)									// change to BIRTHDAY, birthdays should have a year
 				{
 					pEvt->type=BIRTHDAY;
 					if (pEvt->year==0) pEvt->year=tShow_year;
 				}
 			} break;
-			
+
 			// toogle using the year for the events
 			// thus we switch on or off the using of the year(s)
 			case RC_GREEN:
 			{
-				iEditCol=0;																									// in any case select the first char
-				if (pEvt->year) 																						// if we used the year, unuse it
+				iEditCol=0;											// in any case select the first char
+				if (pEvt->year) 										// if we used the year, unuse it
 				{
 					pEvt->year=0;
 					pEvt->eyear=0;
 				}
-				else 																												// if we didn't use the year
+				else												// if we didn't use the year
 				{
-					pEvt->year=tShow_year;																		// insert current selected year
+					pEvt->year=tShow_year;									// insert current selected year
 					if (pEvt->type==PERIOD) pEvt->eyear=pEvt->year;						// if type is PERIOD fill in end-year
 				}
 			} break;
-			
+
 			// toogle using the time for the events
 			// this we switch on or off the times
 			case RC_YELLOW:
 			{
 				if ((pEvt->type==BIRTHDAY) || (pEvt->type==HOLIDAY)) break;
-				iEditCol=0;																									// in any case select the first char
-				if (pEvt->hour!=-1)																					// if we used the time, unselect the times
+				iEditCol=0;											// in any case select the first char
+				if (pEvt->hour!=-1)										// if we used the time, unselect the times
 				{
 					pEvt->hour=-1;
 					pEvt->ehour=-1;
 				}
-				else																												// if we didn't use the times
+				else												// if we didn't use the times
 				{
-					pEvt->hour=at->tm_hour;																		// fill in actual time
+					pEvt->hour=at->tm_hour;									// fill in actual time
 					pEvt->min=at->tm_min;
-					if (pEvt->type==PERIOD)																		// if we have an end-date, fill in the end-time
+					if (pEvt->type==PERIOD)									// if we have an end-date, fill in the end-time
 					{
 						pEvt->ehour=at->tm_hour;
 						pEvt->emin=at->tm_min;
@@ -1497,20 +1491,20 @@ int Edit(EVT_DB* pEvt)
 			// thus switch between EVENT and PERIOD
 			case RC_BLUE:
 			{
-				iEditCol=0;																									// in any case select the first char
-				if (pEvt->type==PERIOD)																			// if we do use an end-date, switch this off
+				iEditCol=0;											// in any case select the first char
+				if (pEvt->type==PERIOD)										// if we do use an end-date, switch this off
 				{
-					pEvt->eyear=0;																						
+					pEvt->eyear=0;
 					pEvt->ehour=-1;
 					pEvt->type=EVENT;
 				}
-				else 																												// if we wand enable a PERIOD
+				else												// if we wand enable a PERIOD
 				{
 					pEvt->type=PERIOD;
-					pEvt->emonth=pEvt->month;																	// day and month is always used
+					pEvt->emonth=pEvt->month;								// day and month is always used
 					pEvt->eday=pEvt->day;
-					if (pEvt->year) pEvt->eyear=pEvt->year;										// if we have a start-year, also use end-year
-					if (pEvt->hour!=-1)																				// if we have a start-time, also use end-time
+					if (pEvt->year) pEvt->eyear=pEvt->year;							// if we have a start-year, also use end-year
+					if (pEvt->hour!=-1)									// if we have a start-time, also use end-time
 					{
 						pEvt->ehour=pEvt->hour;
 						pEvt->emin=pEvt->min;
@@ -1522,25 +1516,25 @@ int Edit(EVT_DB* pEvt)
 			case RC_0: case RC_1: case RC_2: case RC_3: case RC_4:
 			case RC_5: case RC_6: case RC_7: case RC_8: case RC_9:
 			{
-				if (pEditInt!=NULL)																					// do we have an integer selected
+				if (pEditInt!=NULL)										// do we have an integer selected
 				{
-					
+
 					sprintf(info,szFmtStr[iFmtIdx],*pEditInt);
 					info[iEditCol]=tmprc;
 					*pEditInt=atoi(info);
-					iGotoRight=1;																							// goto next position
+					iGotoRight=1;										// goto next position
 				}
 				else
 				{
-					if ((iKeyboardMode) || (tmprc==RC_0))											// using a keyboard or '0'
+					if ((iKeyboardMode) || (tmprc==RC_0))							// using a keyboard or '0'
 					{
-						pEvt->info[iEditCol]=tmprc;															// set character
-						iGotoRight=1;																						// goto next position
+						pEvt->info[iEditCol]=tmprc;							// set character
+						iGotoRight=1;									// goto next position
 					}
-					else																											// not using a keyboard					
-					{						
+					else											// not using a keyboard
+					{
 						char* p;
-						p=strchr(szKeyBoxInfo[tmprc-RC_1],pEvt->info[iEditCol]);// is the actual character a subset of this key-sequence
+						p=strchr(szKeyBoxInfo[tmprc-RC_1],pEvt->info[iEditCol]);			// is the actual character a subset of this key-sequence
 						if (p==NULL)
 						{
 							if (iShortTimer==0)
@@ -1555,7 +1549,7 @@ int Edit(EVT_DB* pEvt)
 								pEvt->info[iEditCol]=szKeyBoxInfo[tmprc-RC_1][0];		// add the first char
 							}
 						}
-						else 
+						else
 						{
 							if (*(p+1)==0) pEvt->info[iEditCol]=szKeyBoxInfo[tmprc-RC_1][0];
 							else pEvt->info[iEditCol]=*(p+1);
@@ -1568,47 +1562,47 @@ int Edit(EVT_DB* pEvt)
 
 			// delete previous character
 			case RC_BS:
-				if ((pEditInt==NULL) && (iEditCol))													// do we have the info selected and at least 2 chars
+				if ((pEditInt==NULL) && (iEditCol))					// do we have the info selected and at least 2 chars
 				{
-					iEditCol--;																								// step one position left an fallthrough to RC_MUTE
+					iEditCol--;							// step one position left an fallthrough to RC_MUTE
 				}
 				else break;
-			
+
 			// delete actual character
-			case RC_ENTF:			
-			case RC_MUTE:			
-				if (pEditInt==NULL)																					// do we have the info selected
+			case RC_ENTF:
+			case RC_MUTE:
+				if (pEditInt==NULL)							// do we have the info selected
 				{
-					if (pEvt->info[iEditCol+1]!=0)														// only delete if there is something to delete
+					if (pEvt->info[iEditCol+1]!=0)					// only delete if there is something to delete
 					{
 						strcpy(info,&pEvt->info[iEditCol+1]);
 						strcpy(&pEvt->info[iEditCol],info);
 					}
 				}
 			break;
-			
+
 			// finish the edit-dialog
 			// TODO: security-question
 			case RC_OK:
 				if (CheckEvent(pEvt))
 				{
 					if (MessageBox(infomsg1[0][osdidx],infomsg1[3][osdidx]))	// save changes?
-						return 1;																								// return YES
+						return 1;						// return YES
 				}
 				break;
 			case RC_HOME:	
 				if (MessageBox(infomsg1[0][osdidx],infomsg1[4][osdidx]))		// lose changes?
 					return 0;							// return NO
 				break;
-			
+
 			default:
-				if (pEditInt==NULL)																					// do we have the info selected			
+				if (pEditInt==NULL)							// do we have the info selected
 				{
-					if ((tmprc>=' ') && (tmprc<=255))													// printable?
+					if ((tmprc>=' ') && (tmprc<=255))				// printable?
 					{
 						iKeyboardMode=1;
-						pEvt->info[iEditCol]=tmprc;															// set character
-						iGotoRight=1;																						// goto next position
+						pEvt->info[iEditCol]=tmprc;				// set character
+						iGotoRight=1;						// goto next position
 					}
 				}
 		}
@@ -1622,28 +1616,28 @@ int Edit(EVT_DB* pEvt)
 			iShortTimer=0;
 			iGotoRight=1;
 		}
-		
-		if (iGotoRight)																								// we step one position to the right
+
+		if (iGotoRight)										// we step one position to the right
 		{
-			if (++iEditCol==iTypeInt) 																	// when we steped past the last char of a field
+			if (++iEditCol==iTypeInt) 							// when we steped past the last char of a field
 			{
-				iEditLine++;																							// goto the next field, but
-				if ((iEditLine==3) && (pEvt->year==0)) iEditLine=4;				// if no start-year, goto the next field
+				iEditLine++;								// goto the next field, but
+				if ((iEditLine==3) && (pEvt->year==0)) iEditLine=4;			// if no start-year, goto the next field
 				if ((iEditLine==4) && (pEvt->hour==-1)) iEditLine=1;			// if no start-time, goto the first field
-				if (iEditLine==6) iEditLine=1;														// if we have been at the last field in this line, goto the first
+				if (iEditLine==6) iEditLine=1;						// if we have been at the last field in this line, goto the first
 				if ((iEditLine==8) && (pEvt->eyear==0)) iEditLine=9;			// if no end-year, goto the next field
 				if ((iEditLine==9) && (pEvt->ehour==-1)) iEditLine=6;			// if no end-time, goto the first field in this line
-				if (iEditLine==12) 																				// if last char of info-line
+				if (iEditLine==12)							// if last char of info-line
 				{
-					if (iTypeInt<(MAXINFOEDITLEN-1))												// we can still add a char to the info
+					if (iTypeInt<(MAXINFOEDITLEN-1))				// we can still add a char to the info
 					{
-						pEvt->info[iEditCol]=' ';															// add the space
-						pEvt->info[iEditCol+1]=0;															// end the string
+						pEvt->info[iEditCol]=' ';				// add the space
+						pEvt->info[iEditCol+1]=0;				// end the string
 					}
-					else iEditCol=0;																				// else, we step to the first char
-					iEditLine=11;																						// and of course we stay at the info-line
+					else iEditCol=0;						// else, we step to the first char
+					iEditLine=11;							// and of course we stay at the info-line
 				}
-				else iEditCol=0;																					// first char of any field (except info-field)
+				else iEditCol=0;							// first char of any field (except info-field)
 			}
 		}
 
@@ -1659,8 +1653,6 @@ int Edit(EVT_DB* pEvt)
  ******************************************************************************/
 /*!
  * paint the calendar-grid
- 
-
 */
 void PaintGrid(int last, int start, int end, int akt, int sel, int infolines, int* iSelInfo)
 {
@@ -1668,26 +1660,26 @@ void PaintGrid(int last, int start, int end, int akt, int sel, int infolines, in
 	int iCnt=0;
 	int cy;
 	int iDate;
-	char info[80];	
+	char info[80];
 	int cols=4;
 	int iEvt;
 	int iTmpMonth, iTmpYear;
 	int l,t,r,b;
-		
+
 	// how many calendar-lines do we need
 	if (end>5*7) cols=6;
 	else if (end>4*7) cols=5;
-	
+
 	// height of calendar-grid depends on showing infolines and calendar-lines
 	if (infolines) cy=GRIDBOX_CY2/cols;
 	else cy=GRIDBOX_CY1/cols;
-	
+
 	// background (just for testing)
-  // RenderBox(0, 0, MAXSCREEN_X, MAXSCREEN_Y, FILL, WHITE);
-  // sprintf(info,"%d %d %d %d %d %d",last,start,end,akt,sel,infolines);
-  // RenderString(info,0,GRIDLINE-2,MAXSCREEN_X-4, LEFT, SMALL, GREY);
-  // return;
-	
+	// RenderBox(0, 0, MAXSCREEN_X, MAXSCREEN_Y, FILL, WHITE);
+	// sprintf(info,"%d %d %d %d %d %d",last,start,end,akt,sel,infolines);
+	// RenderString(info,0,GRIDLINE-2,MAXSCREEN_X-4, LEFT, SMALL, GREY);
+	// return;
+
 	// header (paint date and time)
 	RenderBox(0, 0, MAXSCREEN_X,GRIDLINE, FILL, SKIN3);
 	RenderBox(0, 0, MAXSCREEN_X,GRIDLINE, GRID, SKIN2);
@@ -1696,10 +1688,10 @@ void PaintGrid(int last, int start, int end, int akt, int sel, int infolines, in
 	RenderString(info,0,GRIDLINE-4,MAXSCREEN_X-4, FIXEDRIGHT, SMALL, GREY);
 	sprintf(info,"%s %i",monthmsg[tShow_mon-1][osdidx],tShow_year);
 	RenderString(info,0+4, GRIDLINE-4,MAXSCREEN_X/2, CENTER, NORMAL, BLACK);
-	
+
 	// only paint if a key has been pressed
 //	if (rccode!=0xFFFF) return;
-	
+
 	// paint monday to sunday
 	for (x=0; x<7; x++)
 	{
@@ -1718,24 +1710,24 @@ void PaintGrid(int last, int start, int end, int akt, int sel, int infolines, in
 			r=(x+1)*GRIDBOX_X;
 			b=GRIDCAL+(y+1)*cy;
 			t=GRIDCAL+y*cy;
-			
+
 			// fill background depending on type of day
-			if (iCnt==akt) 													RenderBox(l, t, r, b, FILL, DAY1);		// actual day
-			else if (iCnt==sel)											RenderBox(l, t, r, b, FILL, DAY2);		// selected day
-			else if ((iCnt<start) || (iCnt>end))		RenderBox(l, t, r, b, FILL, DAY3);		// day outside month
-			else if (x>4)														RenderBox(l, t, r, b, FILL, DAY4);		// saturday or sunday
-			else 																		RenderBox(l, t, r, b, FILL, DAY5);	 // all other days
+			if (iCnt==akt) RenderBox(l, t, r, b, FILL, DAY1);				// actual day
+			else if (iCnt==sel) RenderBox(l, t, r, b, FILL, DAY2);				// selected day
+			else if ((iCnt<start) || (iCnt>end)) RenderBox(l, t, r, b, FILL, DAY3);		// day outside month
+			else if (x>4) RenderBox(l, t, r, b, FILL, DAY4);				// saturday or sunday
+			else RenderBox(l, t, r, b, FILL, DAY5);						// all other days
 
 			// draw border around the day
 			if (iCnt==sel)	RenderBox(l, t, r, b, GRID, SKIN1);
-			else						RenderBox(l, t, r, b, GRID, SKIN2);
+			else RenderBox(l, t, r, b, GRID, SKIN2);
 
 			// calculate the day/month/year for the selected field
 			iTmpMonth=tShow_mon;
 			iTmpYear=tShow_year;
 			if (iCnt<start) 
 			{
-				iDate=last-(start-iCnt)+1;	
+				iDate=last-(start-iCnt)+1;
 				iTmpMonth--;
 				if (iTmpMonth==0)
 				{
@@ -1757,35 +1749,34 @@ void PaintGrid(int last, int start, int end, int akt, int sel, int infolines, in
 			{
 				iDate=iCnt-start+1;
 			}
-			
+
 			// get all event for this day
 			iEvt=IsEvent(iDate,iTmpMonth,iTmpYear);
 
 			// paint date in the left-top corner of the box
 			sprintf(info,"%i",iDate);
 			RenderString(info,0+x*GRIDBOX_X+4, GRIDCAL+y*cy+FONTSIZE_SMALL, GRIDBOX_X, LEFT, SMALL, BLACK);
-			
+
 			// if we have found some events, we will paint markers and/or lines
-			if (iEvt)	
+			if (iEvt)
 			{
 				int i;
 				for (i=0; i<iEvt; i++)
 				{
-					
 					if (iEventType[i]>MAXENTRYS)		// special variable/fixed holidays
 					{
 						RenderSObject(0+x*GRIDBOX_X+25,GRIDCAL+y*cy+5,MAGENTA,OBJ_MARKER);
-  					RenderBox(0+x*GRIDBOX_X+2, GRIDCAL+(y+1)*cy-10, (x+1)*GRIDBOX_X-2,GRIDCAL+(y+1)*cy-6, FILL, BLUE);
+						RenderBox(0+x*GRIDBOX_X+2, GRIDCAL+(y+1)*cy-10, (x+1)*GRIDBOX_X-2,GRIDCAL+(y+1)*cy-6, FILL, BLUE);
 					}
 					else
 					{
-  					switch (eventdb[iEventType[i]].type)
-  					{
-  						case BIRTHDAY: RenderSObject(0+x*GRIDBOX_X+45,GRIDCAL+y*cy+5,RED,OBJ_HEART); break;
-  						case EVENT: RenderSObject(0+x*GRIDBOX_X+63,GRIDCAL+y*cy+5,BLUE,OBJ_CLOCK); break;
-  						case PERIOD: RenderBox(0+x*GRIDBOX_X+2, GRIDCAL+(y+1)*cy-20, (x+1)*GRIDBOX_X-2,GRIDCAL+(y+1)*cy-16, FILL, RED); break;
-  						case HOLIDAY: RenderBox(0+x*GRIDBOX_X+2, GRIDCAL+(y+1)*cy-10, (x+1)*GRIDBOX_X-2,GRIDCAL+(y+1)*cy-6, FILL, BLUE); break;
-  					}
+						switch (eventdb[iEventType[i]].type)
+						{
+							case BIRTHDAY: RenderSObject(0+x*GRIDBOX_X+45,GRIDCAL+y*cy+5,RED,OBJ_HEART); break;
+							case EVENT: RenderSObject(0+x*GRIDBOX_X+63,GRIDCAL+y*cy+5,BLUE,OBJ_CLOCK); break;
+							case PERIOD: RenderBox(0+x*GRIDBOX_X+2, GRIDCAL+(y+1)*cy-20, (x+1)*GRIDBOX_X-2,GRIDCAL+(y+1)*cy-16, FILL, RED); break;
+							case HOLIDAY: RenderBox(0+x*GRIDBOX_X+2, GRIDCAL+(y+1)*cy-10, (x+1)*GRIDBOX_X-2,GRIDCAL+(y+1)*cy-6, FILL, BLUE); break;
+						}
 					}
 				}
 			}
@@ -1804,7 +1795,7 @@ void PaintGrid(int last, int start, int end, int akt, int sel, int infolines, in
 		RenderBox(MAXSCREEN_X-x*GRIDBOX_X, GRIDCAL+(cols-1)*cy-LNWIDTH, MAXSCREEN_X,GRIDCAL+(cols-1)*cy+LNWIDTH, FILL, BLACK);
 		RenderBox(MAXSCREEN_X-x*GRIDBOX_X-LNWIDTH, GRIDCAL+(cols-1)*cy, MAXSCREEN_X-x*GRIDBOX_X+LNWIDTH,GRIDCAL+cols*cy, FILL, BLACK);
 	}
-	
+
 	// do we want to see some (max. 3) event on the screen
 	if (infolines)
 	{
@@ -1815,39 +1806,40 @@ void PaintGrid(int last, int start, int end, int akt, int sel, int infolines, in
 		iEvt=IsEvent(tShow_day,tShow_mon,tShow_year);
 		// set maximum for selected entry
 		if (iEvt<*iSelInfo) *iSelInfo=iEvt;
-		
+
 		int iW;
 		iW=WeekNumber(tShow_year, tShow_mon, tShow_day);
-		
+
 		if (osdidx == 0)
 			sprintf(info,"%s %d    %i. %s %i     %i %s",infoweek[0][osdidx],iW,tShow_day,monthmsg[tShow_mon-1][osdidx],tShow_year,iEvt,infotype[1][osdidx]);
-		else 
+		else
 			sprintf(info,"%s %d    %s %i, %i     %i %s",infoweek[0][osdidx],iW,monthmsg[tShow_mon-1][osdidx],tShow_day,tShow_year,iEvt,infotype[1][osdidx]);
+
 		RenderString(info,0+4, GRIDCAL+GRIDBOX_CY2+GRIDLINE_INFO-4,MAXSCREEN_X, CENTER, NORMAL, BLACK);
 
 		int iMarkline=*iSelInfo;
 		if (*iSelInfo>3) iMarkline=3;
-		PEVT_DB pEvt=NULL;			
+		PEVT_DB pEvt=NULL;
 		for (y=1;y<=3;y++)
 		{
-			int iSelEvt=y-1;																	// iSelEvent is the index for the event we print
+			int iSelEvt=y-1;				// iSelEvent is the index for the event we print
 			if (*iSelInfo>3) iSelEvt+=(*iSelInfo-3);
-			
+
 			int iType;
 			RenderBox(0, GRIDCAL+GRIDBOX_CY2+y*GRIDLINE_INFO, MAXSCREEN_X,GRIDCAL+GRIDBOX_CY2+(y+1)*GRIDLINE_INFO, FILL, (y==iMarkline) ? LGREY : WHITE);
 			RenderBox(0, GRIDCAL+GRIDBOX_CY2+y*GRIDLINE_INFO, MAXSCREEN_X,GRIDCAL+GRIDBOX_CY2+(y+1)*GRIDLINE_INFO, GRID, SKIN2);
-			
+
 			// variable/fixed holidays
 			if ((iEvt>=y) && (iEventType[iSelEvt]>MAXENTRYS))
 			{
 				RenderSObject(0,GRIDCAL+GRIDBOX_CY2+(y)*GRIDLINE_INFO+8,MAGENTA,OBJ_MARKER);
 				RenderString(vdaysnames[iEventType[iSelEvt]-MAXENTRYS-1][osdidx],20,GRIDCAL+GRIDBOX_CY2+(y+1)*GRIDLINE_INFO-4,MAXSCREEN_X-4,LEFT,SMALL,BLACK);
-			}			
+			}
 			// do we have an event in this line?
 			else if ((iEvt>=y) && (iType=eventdb[iEventType[iSelEvt]].type))
 			{
 				pEvt=&eventdb[iEventType[iSelEvt]];
-				
+
 				// write info for birthday
 				if (iType == BIRTHDAY)
 				{
@@ -1884,7 +1876,7 @@ void PaintGrid(int last, int start, int end, int akt, int sel, int infolines, in
 						if ((pEvt->eyear==tShow_year) && (pEvt->emonth==tShow_mon) && (pEvt->eday==tShow_day))
 							sprintf(info2,"> %02i:%02i",pEvt->ehour,pEvt->emin);
 						else info2[0]=0;
-						
+
 						sprintf(info,"%s: %s %s%s",infotype[2][osdidx],pEvt->info,info1,info2);
 					}
 					else
@@ -1901,28 +1893,27 @@ void PaintGrid(int last, int start, int end, int akt, int sel, int infolines, in
 				RenderSObject(MAXSCREEN_X-18,GRIDCAL+GRIDBOX_CY2+3*GRIDLINE_INFO+10,SKIN1,OBJ_SCROLLDN);
 			if (*iSelInfo>3)
 				RenderSObject(MAXSCREEN_X-18,GRIDCAL+GRIDBOX_CY2+1*GRIDLINE_INFO+10,SKIN1,OBJ_SCROLLUP);
-		}				
-		
+		}
 	}
-		
+
 	// footer 
 	RenderBox(0, MAXSCREEN_Y-GRIDLINE_SMALL, MAXSCREEN_X,MAXSCREEN_Y, FILL, SKIN3);
-	RenderBox(0, MAXSCREEN_Y-GRIDLINE_SMALL, MAXSCREEN_X,MAXSCREEN_Y, GRID, SKIN2); 
-	
+	RenderBox(0, MAXSCREEN_Y-GRIDLINE_SMALL, MAXSCREEN_X,MAXSCREEN_Y, GRID, SKIN2);
+
 	if (infolines)
 	{
-		RenderSObject(4,MAXSCREEN_Y-GRIDLINE_SMALL+4,RED,OBJ_CIRCLE);	
-		RenderString(infohelp[0][osdidx],25,MAXSCREEN_Y-4,MAXSCREEN_X/4,LEFT,SMALL,BLACK);	
+		RenderSObject(4,MAXSCREEN_Y-GRIDLINE_SMALL+4,RED,OBJ_CIRCLE);
+		RenderString(infohelp[0][osdidx],25,MAXSCREEN_Y-4,MAXSCREEN_X/4,LEFT,SMALL,BLACK);
 		RenderSObject(4+MAXSCREEN_X/4,MAXSCREEN_Y-GRIDLINE_SMALL+4,GREEN,OBJ_CIRCLE);
-		RenderString(infohelp[1][osdidx],25+MAXSCREEN_X/4,MAXSCREEN_Y-4,MAXSCREEN_X/4,LEFT,SMALL,BLACK);	
-		RenderSObject(4+MAXSCREEN_X/2,MAXSCREEN_Y-GRIDLINE_SMALL+4,YELLOW,OBJ_CIRCLE);	
-		RenderString(infohelp[2][osdidx],25+MAXSCREEN_X/2,MAXSCREEN_Y-4,MAXSCREEN_X/4,LEFT,SMALL,BLACK);	
-		RenderSObject(4+3*MAXSCREEN_X/4,MAXSCREEN_Y-GRIDLINE_SMALL+4,BLUE,OBJ_CIRCLE);	
-		RenderString(infohelp[3][osdidx],25+3*MAXSCREEN_X/4,MAXSCREEN_Y-4,MAXSCREEN_X/4,LEFT,SMALL,BLACK);	
+		RenderString(infohelp[1][osdidx],25+MAXSCREEN_X/4,MAXSCREEN_Y-4,MAXSCREEN_X/4,LEFT,SMALL,BLACK);
+		RenderSObject(4+MAXSCREEN_X/2,MAXSCREEN_Y-GRIDLINE_SMALL+4,YELLOW,OBJ_CIRCLE);
+		RenderString(infohelp[2][osdidx],25+MAXSCREEN_X/2,MAXSCREEN_Y-4,MAXSCREEN_X/4,LEFT,SMALL,BLACK);
+		RenderSObject(4+3*MAXSCREEN_X/4,MAXSCREEN_Y-GRIDLINE_SMALL+4,BLUE,OBJ_CIRCLE);
+		RenderString(infohelp[3][osdidx],25+3*MAXSCREEN_X/4,MAXSCREEN_Y-4,MAXSCREEN_X/4,LEFT,SMALL,BLACK);
 	}
 	else
 	{
-		RenderString(infohelp[4][osdidx],4,MAXSCREEN_Y-4,MAXSCREEN_X-8,LEFT,SMALL,BLACK);	
+		RenderString(infohelp[4][osdidx],4,MAXSCREEN_Y-4,MAXSCREEN_X-8,LEFT,SMALL,BLACK);
 	}
 
 	// output to framebuffer
@@ -1951,39 +1942,37 @@ The basic steps for a date in the years 2000-2099 are as follows:
 
 Example date July 13th, 2004
 
-   1. Take the last 2 digits of the year and add a quarter onto itself. (04 + 1 = 5)
-   2. Get the corresponding code for the month. (January = 6, February = 2, March = 2, etc. See month codes for details). July = 5
-   3. Take the day. (=13)
-   4. Add the numbers together (5 + 5 + 13 = 23)
-   5. Take away 7 (or multiples of 7) until a number from 1-7 is left. (23 - 21 =2)
-   6. This number corresponds to the day of the week. (1 = Monday, 2 = Tuesday, etc.) In this case 2 = Tuesday
+    1. Take the last 2 digits of the year and add a quarter onto itself. (04 + 1 = 5)
+    2. Get the corresponding code for the month. (January = 6, February = 2, March = 2, etc. See month codes for details). July = 5
+    3. Take the day. (=13)
+    4. Add the numbers together (5 + 5 + 13 = 23)
+    5. Take away 7 (or multiples of 7) until a number from 1-7 is left. (23 - 21 =2)
+    6. This number corresponds to the day of the week. (1 = Monday, 2 = Tuesday, etc.) In this case 2 = Tuesday
 
 Apart from the basic steps, other elements have to be taken into account:
 
     * When adding a quarter of the year onto itself, If the quarter of the year is not a whole number, simply ignore the decimals. Do not round up. Therefore 27/4 = 6.75 = 6, and 2/4 = 0.5 = 0.
-       
+
     * Leap years: subtract 1 from the total if the month is January or February.
-       
+
     * Negative numbers. During the calculation you get 0 or negative numbers, just add seven until you get a number from 1-7.
-       
+
     * Different "centuries" *.
-          o 1700s add 5
-          o 1800s add 3
-          o 1900s add 1
-          o 2100s subtract 2
-          o 2200s subtract 4
+	o 1700s add 5
+	o 1800s add 3
+	o 1900s add 1
+	o 2100s subtract 2
+	o 2200s subtract 4
 
-
-Jan  	Feb  	Mar  	Apr.  May  	Jun  	Jul  	Ago  	Sept  Oct  	Nov  	Dec
-6 	  2 	  2 	  5  	  0 	  3 	  5 	  1 	  4 	  6 	  2 	  4
+Jan	Feb	Mar	Apr	May	Jun	Jul	Aug	Sep	Oct	Nov	Dec
+ 6	 2	 2	 5	 0	 3	 5	 1	 4	 6	 2	 4
 */
 /******************************************************************************
  * DayOfWeek
  ******************************************************************************/
 /*!
  * return the day-of-the-week
- * monday=1, tueday=2, etc. 
-
+ * monday=1, tueday=2, etc.
 */
 int DayOfWeek(int day, int month, int year)
 {
@@ -1991,10 +1980,10 @@ int DayOfWeek(int day, int month, int year)
 
 	// no calculations out of range, return monday :)
 	if ((year<1700) || (year>=2300)) return 1;
-		
+
 	// Take the last 2 digits of the year and add a quarter onto itself. (04 + 1 = 5)
 	iCalc=(year % 100) + (year % 100)/4;
-	
+
 	// Get the corresponding code for the month. (January = 6, February = 2, March = 2, etc. See month codes for details). July = 5
 	// Take the day. (=13)
 	// Add the numbers together (5 + 5 + 13 = 23)
@@ -2017,10 +2006,10 @@ int DayOfWeek(int day, int month, int year)
 
 	// Negative numbers. During the calculation you get 0 or negative numbers, just add seven until you get a number from 1-7.
 	while (iCalc<1) iCalc+=7;
-			
+
 	// Take away 7 (or multiples of 7) until a number from 1-7 is left. (23 - 21 =2)
 	while (iCalc>7) iCalc-=7;
-	
+
 	return iCalc;
 }
 
@@ -2029,19 +2018,18 @@ int DayOfWeek(int day, int month, int year)
  ******************************************************************************/
 /*!
  * add days (max. +/- 28) to date
-
 */
 void AddDays(int* pday, int* pmonth, int* pyear, int adddays)
 {
 	if ((adddays>28) || (adddays<-28)) return;
-	
+
 	int day = *pday;
 	int month = *pmonth;
 	int year = *pyear;
 	int iLeapYear;
-	
+
 	iLeapYear=LeapYear(year);
-	
+
 	// substract days
 	if (adddays<0)
 	{
@@ -2057,7 +2045,7 @@ void AddDays(int* pday, int* pmonth, int* pyear, int adddays)
 			day+=monthdays[iLeapYear][month-1];
 		}
 	}
-	
+
 	// add days
 	if (adddays>0)
 	{
@@ -2085,7 +2073,6 @@ void AddDays(int* pday, int* pmonth, int* pyear, int adddays)
 /*!
  * calculate the ISO Weeknumber
  * code from http://www.proesite.com/timex/wkcalc.htm
- 
 */
 int WeekNumber( int y, int m, int d )
 {
@@ -2093,13 +2080,12 @@ int WeekNumber( int y, int m, int d )
 	int dow0401;
 	int offset;
 	int week;
-	
-  dow0401 = DayOfWeek( 4, 1, y );										// weekday for 4th january, this day is in the first week
-  
-  _days = __mon_yday[LeapYear(y)?1:0][m-1] + d;			// days in this year
 
-	offset = dow0401 - 4;															// offset for 1.1 for monday of week 1
+	dow0401 = DayOfWeek( 4, 1, y );				// weekday for 4th january, this day is in the first week
+	_days = __mon_yday[LeapYear(y)?1:0][m-1] + d;		// days in this year
+	offset = dow0401 - 4;					// offset for 1.1 for monday of week 1
 	_days = _days + offset -1;
+
 	if (_days<0)
 	{
 		int iWD=DayOfWeek( 1, 1, y-1);
@@ -2113,60 +2099,55 @@ int WeekNumber( int y, int m, int d )
 		int iWD=DayOfWeek( 1, 1, y);
 		if ((iWD==4) || ((LeapYear(y)) && (iWD==3))) week = 53;
 		else week = 1; 
-   }
-	
+	}
+
 	return week;
-	
-/*	
-  dow     = DayOfWeek( d, m, y ) -1 ;
-  dow0101 = DayOfWeek( 1, 1, y ) -1 ;
 
-  if ( m == 1  &&  3 < dow0101 < 7 - (d-1) )
-  {
-    // days before week 1 of the current year have the same week number as
-    // the last day of the last week of the previous year
+/*
+	dow     = DayOfWeek( d, m, y ) -1 ;
+	dow0101 = DayOfWeek( 1, 1, y ) -1 ;
 
-    dow     = dow0101 - 1;
-    dow0101 = DayOfWeek( 1, 1, y-1 ) -1 ;
-    m       = 12;
-    d       = 31;
-  }
-  else if ( m == 12  &&  30 - (d-1) < (DayOfWeek( 1, 1, y+1 ) -1) < 4 )
-  {
-    // days after the last week of the current year have the same week number as
-    // the first day of the next year, (i.e. 1)
+	if ( m == 1  &&  3 < dow0101 < 7 - (d-1) )
+	{
+		// days before week 1 of the current year have the same week number as
+		// the last day of the last week of the previous year
+		dow     = dow0101 - 1;
+		dow0101 = DayOfWeek( 1, 1, y-1 ) -1 ;
+		m       = 12;
+		d       = 31;
+	}
+	else if ( m == 12  &&  30 - (d-1) < (DayOfWeek( 1, 1, y+1 ) -1) < 4 )
+	{
+		// days after the last week of the current year have the same week number as
+		// the first day of the next year, (i.e. 1)
+		return 1;
+	}
 
-     return 1;
-  }
+	return ( (DayOfWeek( 1, 1, y ) -1) < 4 ) + 4 * (m-1) + ( 2 * (m-1) + (d-1) + dow0101 - dow + 6 ) * 36 / 256;
 
-  return ( (DayOfWeek( 1, 1, y ) -1) < 4 ) + 4 * (m-1) + ( 2 * (m-1) + (d-1) + dow0101 - dow + 6 ) * 36 / 256;
-
-
-	
 	int Woche=0;
 	int Wochtag1Jan=CurrentDoomDay(jahr);
 	int Tage=tagesnummer(tag, monat, jahr)-1;
 
-
 	if (Wochtag1Jan > 3)
-      		Tage = Tage - (7 - Wochtag1Jan);
-   	else Tage = Tage + Wochtag1Jan;
+		Tage = Tage - (7 - Wochtag1Jan);
+	else Tage = Tage + Wochtag1Jan;
 	
 	if (Tage < 0)
-      		if (   (Wochtag1Jan == 4) || (CurrentDoomDay(jahr-1) == 3))
-        		 Woche = 53;
-      		else Woche = 52;
- 	else Woche = (Tage/7) + 1;
+		if (   (Wochtag1Jan == 4) || (CurrentDoomDay(jahr-1) == 3))
+			 Woche = 53;
+		else Woche = 52;
+	else Woche = (Tage/7) + 1;
 	
 	if ((Tage > 360) && (Woche > 52)) {
-      		if (Wochtag1Jan == 3)
-          		Woche = 53;
-      		else if (CurrentDoomDay(jahr+1) == 4)
-              		Woche = 53;
-        	  else Woche = 1;
-   }
+		if (Wochtag1Jan == 3)
+			Woche = 53;
+		else if (CurrentDoomDay(jahr+1) == 4)
+			Woche = 53;
+		else Woche = 1;
+	}
 
-   return Woche;
+	return Woche;
 */
 }
 
@@ -2174,46 +2155,44 @@ int WeekNumber( int y, int m, int d )
  * CalcEastern
  ******************************************************************************/
 /*!
- * 
- - Christi Himmelfahrt (+39), 
- - Pfingsten (+49), 
- - Fronleichnam (+60), 
+ *
+ - Christi Himmelfahrt (+39),
+ - Pfingsten (+49),
+ - Fronleichnam (+60),
 
-Der Muttertag ist der zweite Sonntag im Mai, 
-das Erntedankfest der erste Sonntag im Oktober (jedoch nicht ueberall!). 
-Der 1. Advent ist der Sonntag nach dem 26. November; 
-der B. - und Bettag liegt 11 Tage vor dem 1. Advent. 
-
- 
+Der Muttertag ist der zweite Sonntag im Mai,
+das Erntedankfest der erste Sonntag im Oktober (jedoch nicht ueberall!).
+Der 1. Advent ist der Sonntag nach dem 26. November;
+der B. - und Bettag liegt 11 Tage vor dem 1. Advent.
 */
 void CalcEastern(int year, int* month, int* day)
 {
 	int a,b,c,d,e;
 	int dM, dA;
 	int M = 24, N=5;
-	
-	if (year<1800)      	{	M=23; N=3; }
-	else if (year<1900)		{	M=23; N=4; }
-	else if (year<2100)		{	M=24; N=5; }
-	else if (year<2200)		{	M=24; N=6; }
-	
+
+	if (year<1800)		{ M=23; N=3; }
+	else if (year<1900)	{ M=23; N=4; }
+	else if (year<2100)	{ M=24; N=5; }
+	else if (year<2200)	{ M=24; N=6; }
+
 	a= year % 19;
 	b= year % 4;
 	c= year % 7;
 	d= (19*a + M) % 30;
 	e= (2*b + 4*c + 6*d + N) % 7;
-	
-	dM = (22 + d + e);									// eastern in march dM >= 22
-	dA = (d + e - 9);										// eastern in april dA <= 25
+
+	dM = (22 + d + e);						// eastern in march dM >= 22
+	dA = (d + e - 9);						// eastern in april dA <= 25
 
 	*month=3; 
-	*day=dM; 														// we think eastern is in march
-	
-	if (dM > 31)	
+	*day=dM; 							// we think eastern is in march
+
+	if (dM > 31)
 	{
-		if (dA == 26)											// special rule
+		if (dA == 26)						// special rule
 		{ *month=4; *day=19; }
-		else if ((dA == 25) && (d == 28) && (a > 10))	// another special rule
+		else if ((dA == 25) && (d == 28) && (a > 10))		// another special rule
 		{ *month=4; *day=18; }
 		else
 		{ *month=4; *day=dA; }
@@ -2225,46 +2204,44 @@ void CalcEastern(int year, int* month, int* day)
  ******************************************************************************/
 /*!
  * fill the structure for this years for eastern etc.
- - Christi Himmelfahrt (+39), 
- - Pfingsten (+49), 
- - Fronleichnam (+60), 
+ - Christi Himmelfahrt (+39),
+ - Pfingsten (+49),
+ - Fronleichnam (+60),
 
-Der Muttertag ist der zweite Sonntag im Mai, 
-das Erntedankfest der erste Sonntag im Oktober (jedoch nicht ueberall!). 
-Der 1. Advent ist der Sonntag nach dem 26. November; 
-der B. - und Bettag liegt 11 Tage vor dem 1. Advent. 
-
- 
+Der Muttertag ist der zweite Sonntag im Mai,
+das Erntedankfest der erste Sonntag im Oktober (jedoch nicht ueberall!).
+Der 1. Advent ist der Sonntag nach dem 26. November;
+der B. - und Bettag liegt 11 Tage vor dem 1. Advent.
 */
 void FillEasternDays(int year)
 {
 	int mon, day;
 	int mon1, day1;
-	
+
 	CalcEastern(year, &mon, &day);
 	mon1=mon; day1=day;
-	variabledays[OFFSET_E-1].mon = mon;			// eastern
+	variabledays[OFFSET_E-1].mon = mon;		// eastern
 	variabledays[OFFSET_E-1].day = day;
 	AddDays(&day, &mon, &year, 1);
 	variabledays[OFFSET_EM-1].mon = mon;		// eastern monday
 	variabledays[OFFSET_EM-1].day = day;
-	
-	AddDays(&day, &mon, &year, 19);					// +39 days from eastern
+
+	AddDays(&day, &mon, &year, 19);			// +39 days from eastern
 	AddDays(&day, &mon, &year, 19);
-	variabledays[OFFSET_H-1].mon = mon;			// christi himmelfahrt
+	variabledays[OFFSET_H-1].mon = mon;		// christi himmelfahrt
 	variabledays[OFFSET_H-1].day = day;
-	
+
 	AddDays(&day, &mon, &year, 10);
-	variabledays[OFFSET_P-1].mon = mon;			// pfingsten
+	variabledays[OFFSET_P-1].mon = mon;		// pfingsten
 	variabledays[OFFSET_P-1].day = day;
 	AddDays(&day, &mon, &year, 1);
 	variabledays[OFFSET_PM-1].mon = mon;		// pfingsten montag
 	variabledays[OFFSET_PM-1].day = day;
-	
+
 	AddDays(&day, &mon, &year, 10);
-	variabledays[OFFSET_F-1].mon = mon;			// fronleichnam
+	variabledays[OFFSET_F-1].mon = mon;		// fronleichnam
 	variabledays[OFFSET_F-1].day = day;
-	
+
 	AddDays(&day1, &mon1, &year, -2);
 	variabledays[OFFSET_KF-1].mon = mon1;		// karfreitag
 	variabledays[OFFSET_KF-1].day = day1;
@@ -2285,42 +2262,42 @@ void FillEasternDays(int year)
 	iWDay=DayOfWeek(1,5,year);
 	variabledays[OFFSET_M-1].mon = 5;
 	variabledays[OFFSET_M-1].day = 15-iWDay;
-	
+
 	// sommertime
 	iWDay=DayOfWeek(31,3,year);
-	if (iWDay!=7)	variabledays[OFFSET_SZ-1].day = 31-iWDay;
+	if (iWDay!=7) variabledays[OFFSET_SZ-1].day = 31-iWDay;
 	else variabledays[OFFSET_SZ-1].day = 31;
 	variabledays[OFFSET_SZ-1].mon = 3;
 
-	// wintertime	
+	// wintertime
 	iWDay=DayOfWeek(31,10,year);
-	if (iWDay!=7)	variabledays[OFFSET_WZ-1].day = 31-iWDay;
+	if (iWDay!=7) variabledays[OFFSET_WZ-1].day = 31-iWDay;
 	else variabledays[OFFSET_WZ-1].day = 31;
 	variabledays[OFFSET_WZ-1].mon = 10;
-	
-	variabledays[OFFSET_W0-1].day=24;					// heiliger abend
+
+	variabledays[OFFSET_W0-1].day=24;		// heiliger abend
 	variabledays[OFFSET_W0-1].mon=12;
-	variabledays[OFFSET_W1-1].day=25;					// 1. weihnachtstag
+	variabledays[OFFSET_W1-1].day=25;		// 1. weihnachtstag
 	variabledays[OFFSET_W1-1].mon=12;
-	variabledays[OFFSET_W2-1].day=26;					// 2. weihnachtstag
+	variabledays[OFFSET_W2-1].day=26;		// 2. weihnachtstag
 	variabledays[OFFSET_W2-1].mon=12;
-	variabledays[OFFSET_3K-1].day=6;					// hl. 3 koenige
+	variabledays[OFFSET_3K-1].day=6;		// hl. 3 koenige
 	variabledays[OFFSET_3K-1].mon=1;
-	variabledays[OFFSET_N-1].day=1;						// neujahr
+	variabledays[OFFSET_N-1].day=1;			// neujahr
 	variabledays[OFFSET_N-1].mon=1;
-	variabledays[OFFSET_S-1].day=31;					// sylvester
+	variabledays[OFFSET_S-1].day=31;		// sylvester
 	variabledays[OFFSET_S-1].mon=12;
-	variabledays[OFFSET_V-1].day=14;					// valentinstag
+	variabledays[OFFSET_V-1].day=14;		// valentinstag
 	variabledays[OFFSET_V-1].mon=2;
-	variabledays[OFFSET_1M-1].day=1;					// 1. may
+	variabledays[OFFSET_1M-1].day=1;		// 1. may
 	variabledays[OFFSET_1M-1].mon=5;
-	variabledays[OFFSET_MH-1].day=15;					// maria himmelfahrt
+	variabledays[OFFSET_MH-1].day=15;		// maria himmelfahrt
 	variabledays[OFFSET_MH-1].mon=8;
-	variabledays[OFFSET_NI-1].day=6;					// nikolaus
+	variabledays[OFFSET_NI-1].day=6;		// nikolaus
 	variabledays[OFFSET_NI-1].mon=12;
-	variabledays[OFFSET_ND-1].day=3;					// tag der deutschen einheit
+	variabledays[OFFSET_ND-1].day=3;		// tag der deutschen einheit
 	variabledays[OFFSET_ND-1].mon=10;
-	variabledays[OFFSET_NA-1].day=26;					// nationalfeiertag oesterreich
+	variabledays[OFFSET_NA-1].day=26;		// nationalfeiertag oesterreich
 	variabledays[OFFSET_NA-1].mon=10;
 }
 
@@ -2329,7 +2306,6 @@ void FillEasternDays(int year)
  ******************************************************************************/
 /*!
  * is there an event at this day
-
 */
 int IsEvent(int day, int month, int year)
 {
@@ -2337,18 +2313,18 @@ int IsEvent(int day, int month, int year)
 	int iCnt=0;
 	int iFound;
 	int _days = __mon_yday[LeapYear(year) ? 1 : 0][month-1]+day;
-	
+
 	// first check for any of the holidays: eastern, etc.
 	int i;
 	for (i=1;i<=NOF_VDAYS;i++)
 		if ((variabledays[i-1].mon==month) && (variabledays[i-1].day==day))
 			iEventType[iCnt++]=MAXENTRYS+i;
-	
+
 	while (iEntry<MAXENTRYS)
 	{
 		// abort if no entry
 		if (eventdb[iEntry].type == FREE) break;
-		
+
 		iFound=0;
 		// check for holiday or event
 		if ((eventdb[iEntry].type == HOLIDAY) || (eventdb[iEntry].type == EVENT))
@@ -2360,12 +2336,12 @@ int IsEvent(int day, int month, int year)
 		// check for birthday
 		else if ((eventdb[iEntry].type == BIRTHDAY) && (eventdb[iEntry].day == day) && (eventdb[iEntry].month == month))
 		{
-			iFound=1;		
+			iFound=1;
 		}
-	
+
 		// check for period
 		else if (eventdb[iEntry].type == PERIOD)
-		{		
+		{
 			// don't check the year
 			if (eventdb[iEntry].year==0)
 			{
@@ -2398,11 +2374,11 @@ int IsEvent(int day, int month, int year)
 			iEventType[iCnt]=iEntry;
 			iCnt++;
 		}
-		
+
 		iEntry++;
 		if (iCnt==MAXPERDAY) break;
 	}
-	
+
 	return iCnt;
 }
 
@@ -2411,45 +2387,44 @@ int IsEvent(int day, int month, int year)
  ******************************************************************************/
 /*!
  * load the database from file
-
 */
 void LoadDatabase(void)
 {
 	// clear database
 	memset(eventdb,0,sizeof(eventdb));
-	
+
 	char linebuffer[1024];
 	FILE *fd_evt;
 	int iEntry=0;
 	int iLen;
 	char* p1;
 	char* p2;
-	
+
 	// read the tuxcal-event-file
 	if ((fd_evt = fopen(CONFIGDIR EVTFILE, "r"))!=NULL)
 	{
 		// read line by line
 		while (fgets(linebuffer, sizeof(linebuffer), fd_evt))
-		{			
+		{
 			p1=linebuffer;
 			
 			// first check for type
 			if ((p2=strchr(p1,';')) == NULL) 
 			{
-				if ((p2=strchr(p1,'#')) != NULL)								// comment ?
+				if ((p2=strchr(p1,'#')) != NULL)			// comment ?
 				{
-					eventdb[iEntry].type = COMMENT;								
+					eventdb[iEntry].type = COMMENT;
 					strcpy(eventdb[iEntry].info,linebuffer);
-				}				
+				}
 				else
 				{
-					eventdb[iEntry].type = SPACE;									// empty line
+					eventdb[iEntry].type = SPACE;			// empty line
 				}
 				iEntry++;
-				if (iEntry >= MAXENTRYS) break;		
-				continue;			
+				if (iEntry >= MAXENTRYS) break;
+				continue;
 			}
-			
+
 			switch (p1[0])
 			{
 				case 'Z':
@@ -2457,19 +2432,18 @@ void LoadDatabase(void)
 				case 'G':
 				case 'g': eventdb[iEntry].type = BIRTHDAY; break;
 				case 'T':
-				case 't': eventdb[iEntry].type = EVENT; break;				
+				case 't': eventdb[iEntry].type = EVENT; break;
 				case 'F':
-				case 'f': eventdb[iEntry].type = HOLIDAY; break;				
+				case 'f': eventdb[iEntry].type = HOLIDAY; break;
 				default:  eventdb[iEntry].type = COMMENT;
 			}
-			
-			
+
 			p1=p2;
 			*p1=' ';
 			//second check for date
 			if ((p2=strchr(p1,';')) == NULL) 
-				continue;			
-			
+				continue;
+
 			// we have 6 different formats, we use the length for recognition
 			//    dd.mm.(6) or dd.mm.yyyy(10) or dd.mm.-dd.mm(13) or dd.mm.yyyy-dd.mm.yyyy(21)
 			// or dd.mm.yyyy hh:mm(16) or dd.mm.yyyy hh:mm-dd.mm.yy hh:mm(33)
@@ -2478,48 +2452,48 @@ void LoadDatabase(void)
 			switch (iLen)
 			{
 				// dd.mm.   all day event/holiday
-				case 6: 
-					sscanf(p1," %02u.%02u.",&eventdb[iEntry].day,&eventdb[iEntry].month); 
+				case 6:
+					sscanf(p1," %02u.%02u.",&eventdb[iEntry].day,&eventdb[iEntry].month);
 					eventdb[iEntry].days=__mon_yday[0][eventdb[iEntry].month-1]+eventdb[iEntry].day;
-					eventdb[iEntry].hour=-1; 
-					eventdb[iEntry].ehour=-1; 
+					eventdb[iEntry].hour=-1;
+					eventdb[iEntry].ehour=-1;
 				break;
-				
+
 				// dd.mm.yyyy   all day event
 				case 10:
-					sscanf(p1," %02u.%02u.%04u",&eventdb[iEntry].day,&eventdb[iEntry].month,&eventdb[iEntry].year); 
+					sscanf(p1," %02u.%02u.%04u",&eventdb[iEntry].day,&eventdb[iEntry].month,&eventdb[iEntry].year);
 					eventdb[iEntry].days=__mon_yday[LeapYear(eventdb[iEntry].year) ? 1 : 0][eventdb[iEntry].month-1]+eventdb[iEntry].day;
-					eventdb[iEntry].hour=-1; 
-					eventdb[iEntry].ehour=-1; 
+					eventdb[iEntry].hour=-1;
+					eventdb[iEntry].ehour=-1;
 				break;
-				
+
 				// dd.mm.-dd.mm.   all day event-period
 				case 13:
-					sscanf(p1," %02u.%02u.-%02u.%02u.",&eventdb[iEntry].day,&eventdb[iEntry].month,&eventdb[iEntry].eday,&eventdb[iEntry].emonth); 
+					sscanf(p1," %02u.%02u.-%02u.%02u.",&eventdb[iEntry].day,&eventdb[iEntry].month,&eventdb[iEntry].eday,&eventdb[iEntry].emonth);
 					eventdb[iEntry].days=__mon_yday[0][eventdb[iEntry].month-1]+eventdb[iEntry].day;
 					eventdb[iEntry].edays=__mon_yday[0][eventdb[iEntry].emonth-1]+eventdb[iEntry].eday;
-					eventdb[iEntry].hour=-1; 
-					eventdb[iEntry].ehour=-1; 
+					eventdb[iEntry].hour=-1;
+					eventdb[iEntry].ehour=-1;
 				break;
 
 				// dd.mm.yyyy hh:mm   event at certain time
 				case 16:
-					sscanf(p1," %02u.%02u.%04u %02u:%02u",&eventdb[iEntry].day,&eventdb[iEntry].month,&eventdb[iEntry].year,&eventdb[iEntry].hour,&eventdb[iEntry].min); 
+					sscanf(p1," %02u.%02u.%04u %02u:%02u",&eventdb[iEntry].day,&eventdb[iEntry].month,&eventdb[iEntry].year,&eventdb[iEntry].hour,&eventdb[iEntry].min);
 					eventdb[iEntry].days=__mon_yday[LeapYear(eventdb[iEntry].year) ? 1 : 0][eventdb[iEntry].month-1]+eventdb[iEntry].day;
 				break;
 
 				// dd.mm.yyyy-dd.mm.yyyy   all day event period
 				case 21:
-					sscanf(p1," %02u.%02u.%04u-%02u.%02u.%04u",&eventdb[iEntry].day,&eventdb[iEntry].month,&eventdb[iEntry].year,&eventdb[iEntry].eday,&eventdb[iEntry].emonth,&eventdb[iEntry].eyear); 
+					sscanf(p1," %02u.%02u.%04u-%02u.%02u.%04u",&eventdb[iEntry].day,&eventdb[iEntry].month,&eventdb[iEntry].year,&eventdb[iEntry].eday,&eventdb[iEntry].emonth,&eventdb[iEntry].eyear);
 					eventdb[iEntry].days=__mon_yday[LeapYear(eventdb[iEntry].year) ? 1 : 0][eventdb[iEntry].month-1]+eventdb[iEntry].day;
 					eventdb[iEntry].edays=__mon_yday[LeapYear(eventdb[iEntry].year) ? 1 : 0][eventdb[iEntry].emonth-1]+eventdb[iEntry].eday;
-					eventdb[iEntry].hour=-1; 
-					eventdb[iEntry].ehour=-1; 
+					eventdb[iEntry].hour=-1;
+					eventdb[iEntry].ehour=-1;
 				break;
 
 				// dd.mm.yyyy hh:mm-dd.mm.yyyy hh:mm   event-period
 				case 33:
-					sscanf(p1," %02u.%02u.%04u %02u:%02u-%02u.%02u.%04u %02u:%02u",&eventdb[iEntry].day,&eventdb[iEntry].month,&eventdb[iEntry].year,&eventdb[iEntry].hour,&eventdb[iEntry].min,&eventdb[iEntry].eday,&eventdb[iEntry].emonth,&eventdb[iEntry].eyear,&eventdb[iEntry].ehour,&eventdb[iEntry].emin); 
+					sscanf(p1," %02u.%02u.%04u %02u:%02u-%02u.%02u.%04u %02u:%02u",&eventdb[iEntry].day,&eventdb[iEntry].month,&eventdb[iEntry].year,&eventdb[iEntry].hour,&eventdb[iEntry].min,&eventdb[iEntry].eday,&eventdb[iEntry].emonth,&eventdb[iEntry].eyear,&eventdb[iEntry].ehour,&eventdb[iEntry].emin);
 					eventdb[iEntry].days=__mon_yday[LeapYear(eventdb[iEntry].year) ? 1 : 0][eventdb[iEntry].month-1]+eventdb[iEntry].day;
 					eventdb[iEntry].edays=__mon_yday[LeapYear(eventdb[iEntry].year) ? 1 : 0][eventdb[iEntry].emonth-1]+eventdb[iEntry].eday;
 				break;
@@ -2530,17 +2504,16 @@ void LoadDatabase(void)
 			//third check for info
 			if ((p2=strchr(p1,';')) == NULL)
 				if ((p2=strchr(p1,'\n')) == NULL)
-					continue;			
-			
+					continue;
+
 			*p2=0;
 			strcpy(eventdb[iEntry].info,&p1[1]);
-			
+
 			iEntry++;
-			if (iEntry >= MAXENTRYS) break;		
+			if (iEntry >= MAXENTRYS) break;
 		}
-		
+
 		iCntEntries=iEntry;
-		
 		fclose(fd_evt);
 	}
 }
@@ -2550,7 +2523,6 @@ void LoadDatabase(void)
  ******************************************************************************/
 /*!
  * save the database to the file
-
 */
 void SaveDatabase(void)
 {
@@ -2560,7 +2532,7 @@ void SaveDatabase(void)
 	char info_tm2[7];
 	char info_yr1[5];
 	char info_yr2[5];
-		
+
 	// open the tuxcal-event-file
 	if ((fd_evt = fopen(CONFIGDIR EVTFILE, "w"))!=NULL)
 	{
@@ -2568,7 +2540,7 @@ void SaveDatabase(void)
 		{
 			// abort if no entry
 			if (eventdb[iEntry].type == FREE) break;
-			
+
 			info_tm1[0]=0;
 			info_tm2[0]=0;
 			if (eventdb[iEntry].hour!=-1) sprintf(info_tm1," %02u:%02u",eventdb[iEntry].hour,eventdb[iEntry].min);
@@ -2577,15 +2549,15 @@ void SaveDatabase(void)
 			info_yr2[0]=0;
 			if (eventdb[iEntry].year!=0)	sprintf(info_yr1,"%04u",eventdb[iEntry].year);
 			if (eventdb[iEntry].eyear!=0) sprintf(info_yr2,"%04u",eventdb[iEntry].eyear);
-			
+
 			// check for holiday
 			if (eventdb[iEntry].type == HOLIDAY)
 			{
 				fprintf(fd_evt,"f;%02u.%02u.%s;%s;\n", eventdb[iEntry].day,eventdb[iEntry].month,info_yr1,eventdb[iEntry].info);
 			}
-			
+
 			// check for event
- 			if (eventdb[iEntry].type == EVENT)
+			if (eventdb[iEntry].type == EVENT)
 			{
 				fprintf(fd_evt,"t;%02u.%02u.%s%s;%s;\n", eventdb[iEntry].day,eventdb[iEntry].month,info_yr1,info_tm1,eventdb[iEntry].info);
 			}
@@ -2600,12 +2572,12 @@ void SaveDatabase(void)
 			else if (eventdb[iEntry].type == PERIOD)
 			{
 					fprintf(fd_evt,"z;%02u.%02u.%s%s-%02u.%02u.%s%s;%s;\n", eventdb[iEntry].day,eventdb[iEntry].month,info_yr1,info_tm1,eventdb[iEntry].eday,eventdb[iEntry].emonth,info_yr2,info_tm2,eventdb[iEntry].info);
-			}				
-			
+			}
+
 			// check if comment
 			else if (eventdb[iEntry].type == COMMENT)
 			{
-				fprintf(fd_evt,"%s", eventdb[iEntry].info);			
+				fprintf(fd_evt,"%s", eventdb[iEntry].info);
 			}
 
 			// check if space
@@ -2615,7 +2587,7 @@ void SaveDatabase(void)
 			}
 
 			iEntry++;
-		}		
+		}
 		fclose(fd_evt);
 	}
 	iCntEntries=iEntry;
@@ -2627,7 +2599,6 @@ void SaveDatabase(void)
  ******************************************************************************/
 /*!
  * start the plugin
-
 */
 int main ( void )
 {
@@ -2807,7 +2778,7 @@ int main ( void )
 
 	// lock keyboard-conversions, this is done by the plugin itself
 	fclose(fopen(KBLCKFILE,"w"));
-		
+
 	// get daemon status
 	if (!ControlDaemon(GET_STATUS))
 	{
@@ -2833,7 +2804,7 @@ int main ( void )
 //	gettimeofday(&tv,NULL);
 //	tb.time=tv.tv_sec;
 //	at = localtime(&tb.time);
-	time(&tt);																	// read the actual time	
+	time(&tt);			// read the actual time
 	at = localtime(&tt);
 
 	tShow_year = at->tm_year+1900;
@@ -2846,23 +2817,22 @@ int main ( void )
 	int iLastPreMonth;
 	int iMonthDays;
 	int iActDayPos=0;
-	int year,mon;	
+	int year,mon;
 	int oldyear=0;
-	//int iChanged=0;	
+	//int iChanged=0;
 	rccode = 0;
-	
-	
+
 	// main loop
 	do
 	{
-	
+
 		// calculate the christian holidays
 		if (oldyear!=tShow_year)
 		{
 			FillEasternDays(tShow_year);
 			oldyear = tShow_year;
 		}
-		
+
 		// calculate the weekday for the first of the selected month
 		iDayOfWeek=DayOfWeek( 1, tShow_mon, tShow_year);	
 		
@@ -2871,7 +2841,7 @@ int main ( void )
 		mon=tShow_mon;
 		iLastPreMonth=1;
 		AddDays( &iLastPreMonth, &mon, &year, -1);
-		
+
 		// calculate days in this month
 		iMonthDays=monthdays[LeapYear(tShow_year)][tShow_mon-1];
 		// calculate position of actual day
@@ -2879,7 +2849,7 @@ int main ( void )
 			iActDayPos=iDayOfWeek+at->tm_mday-1;
 		else
 			iActDayPos=0;
-		
+
 		PaintGrid(iLastPreMonth, iDayOfWeek, iDayOfWeek+iMonthDays-1, iActDayPos, iDayOfWeek+tShow_day-1, iSel, &iSelInfo);
 
 		GetRCCode();
@@ -2887,63 +2857,70 @@ int main ( void )
 		{
 			case RC_DBOX:
 			{
-				if (!ControlDaemon(TOGGLE_CLOCK))														// send hide/show clock to daemon
-					ShowMessage(CLOCKFAIL);																		// we didn't reach the daemon, show error
+				if (!ControlDaemon(TOGGLE_CLOCK))	// send hide/show clock to daemon
+					ShowMessage(CLOCKFAIL);		// we didn't reach the daemon, show error
 				else ShowMessage(CLOCKOK);
 			} break;
-			
-			case RC_0:	
+
+			case RC_0:
 			{
 				tShow_year = at->tm_year+1900;
 				tShow_mon = at->tm_mon+1;
 				tShow_day = at->tm_mday;
-			} break;				
-			
-			case RC_1:	
-			case RC_2:  
+			} break;
+
+			case RC_1:
+			case RC_2:
 			case RC_3:
-			case RC_4:	
-			case RC_5:  
-			case RC_6:  
-			case RC_7:	
-			case RC_8:  
-			case RC_9:  
+			case RC_4:
+			case RC_5:
+			case RC_6:
+			case RC_7:
+			case RC_8:
+			case RC_9:
 			{
-		  }	break;
+			}
+			break;
 
 			case RC_MINUS:
 			{
-				AddDays( &tShow_day, &tShow_mon, &tShow_year, -28);		
-		  }	break;
+				AddDays( &tShow_day, &tShow_mon, &tShow_year, -28);
+			}
+			break;
 
 			case RC_PLUS:
 			{
-				AddDays( &tShow_day, &tShow_mon, &tShow_year, 28);		
-		  }	break;
+				AddDays( &tShow_day, &tShow_mon, &tShow_year, 28);
+			}
+			break;
 
 			case RC_UP:
 			{
-				if (iSelInfo==0) AddDays( &tShow_day, &tShow_mon, &tShow_year, -7);		
+				if (iSelInfo==0) AddDays( &tShow_day, &tShow_mon, &tShow_year, -7);
 				if (iSelInfo>1) iSelInfo--;
-		  }	break;
+			}
+			break;
 
 			case RC_DOWN:
 			{
-				if (iSelInfo==0) AddDays( &tShow_day, &tShow_mon, &tShow_year, +7);		
+				if (iSelInfo==0) AddDays( &tShow_day, &tShow_mon, &tShow_year, +7);
 				if (iSelInfo) iSelInfo++;
-		  }	break;
+			}
+			break;
 
 			case RC_LEFT:
 			{
-				AddDays( &tShow_day, &tShow_mon, &tShow_year, -1);		
+				AddDays( &tShow_day, &tShow_mon, &tShow_year, -1);
 				iSelInfo=0;
-		  }	break;
+			}
+			break;
 
 			case RC_RIGHT:
 			{
-				AddDays( &tShow_day, &tShow_mon, &tShow_year, 1);		
+				AddDays( &tShow_day, &tShow_mon, &tShow_year, 1);
 				iSelInfo=0;
-		  }	break;
+			}
+			break;
 
 			case RC_OK:
 			{
@@ -2971,7 +2948,8 @@ int main ( void )
 					if (iSel) iSel=0;
 					else iSel=1;
 				}
-		  }	break;
+			}
+			break;
 
 			// delete currentla selected entry
 			case RC_RED:
@@ -2991,7 +2969,8 @@ int main ( void )
 						}
 					}
 				}
-		  }	break;
+			}
+			break;
 
 			// change cursor to info-lines
 			case RC_GREEN:
@@ -3001,7 +2980,8 @@ int main ( void )
 					if (iSelInfo==0) iSelInfo=1;
 					else iSelInfo=0;
 				}
-		  }	break;
+			}
+			break;
 
 			// add new entry at current day
 			case RC_YELLOW:
@@ -3021,7 +3001,8 @@ int main ( void )
 							iSelInfo=255;		
 						}
 				}
-		  }	break;
+			}
+			break;
 
 			case RC_BLUE:
 			{
@@ -3045,58 +3026,62 @@ int main ( void )
 						}
 					}
 				}
-		  }	break;
+			}
+			break;
 
 			// switch signaling of an event on or off
 			case RC_MUTE:
-			{			
-				if (!ControlDaemon(GET_STATUS))															// request state of daemon
+			{
+				if (!ControlDaemon(GET_STATUS))				// request state of daemon
 				{
-					online = DAEMON_OFF;																			// we didn't reach the daemon
+					online = DAEMON_OFF;				// we didn't reach the daemon
 					ShowMessage(NODAEMON);
 				}
 				else
 				{
-					online++;																									// toogle actual daemon-state
+					online++;					// toogle actual daemon-state
 					online &= 1;
 
-					if (!ControlDaemon(SET_STATUS))														// send new state to daemon
+					if (!ControlDaemon(SET_STATUS))			// send new state to daemon
 					{
-						if (online) ShowMessage(STARTFAIL);											// we didn't reach the daemon, show error
+						if (online) ShowMessage(STARTFAIL);	// we didn't reach the daemon, show error
 						else ShowMessage(STOPFAIL);
 
-						online++;																								// toogle state back
+						online++;				// toogle state back
 						online &= 1;
 					}
 					else
 					{
-						if(online) ShowMessage(STARTDONE);											// show message: signaling is on now
-						else ShowMessage(STOPDONE);															//               signaling is off now
+						if(online) ShowMessage(STARTDONE);	// show message: signaling is on now
+						else ShowMessage(STOPDONE);		//               signaling is off now
 					}
 				}
-		  }	break;
+			}
+			break;
 
 			case RC_HELP:
 			{
 				ShowMessage(INFO);
-		  }	break;
+			}
+			break;
 
 			// switch autostart of daemon on or off
 			case RC_STANDBY:
 			{
-				if((fd_run = fopen(RUNFILE, "r")))													//! autostart is on
+				if((fd_run = fopen(RUNFILE, "r")))			//! autostart is on
 				{
 					fclose(fd_run);
-					unlink(RUNFILE);																					//! delete autostart-file
-					ShowMessage(BOOTOFF);																			//! show that autostart is disabled
+					unlink(RUNFILE);				//! delete autostart-file
+					ShowMessage(BOOTOFF);				//! show that autostart is disabled
 				}
 				else
 				{
-					fclose(fopen(RUNFILE, "w"));															//! generate the autostart-file
-					ShowMessage(BOOTON);																			//! show message that autostart is enabled
+					fclose(fopen(RUNFILE, "w"));			//! generate the autostart-file
+					ShowMessage(BOOTON);				//! show message that autostart is enabled
 				}
-			} break;
-			
+			}
+			break;
+
 			default:
 			;
 		}
@@ -3104,11 +3089,11 @@ int main ( void )
 	while (rccode != RC_HOME);
 
 	// signal daemon to reread the database
-	ControlDaemon(RELOAD_DB);														
+	ControlDaemon(RELOAD_DB);
 
 	// enable keyboard-conversion again
 	unlink(KBLCKFILE);
-	
+
 	// cleanup
 	FTC_Manager_Done(manager);
 	FT_Done_FreeType(library);
