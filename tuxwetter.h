@@ -37,8 +37,14 @@
 #ifndef FONTDIR
 #define FONTDIR	"/usr/share/fonts"
 #endif
+#ifndef PLUGINDIR
+#define PLUGINDIR "/usr/share/tuxbox/neutrino/plugins"
+#endif
 #ifndef CFG_TUXWET
 #define CFG_TUXWET  CONFIGDIR "/tuxwetter"
+#endif
+#ifndef PLUG_TUXWET
+#define PLUG_TUXWET PLUGINDIR "/tuxwetter"
 #endif
 #define MISS_FILE   CFG_TUXWET "/missing_translations.txt"
 
