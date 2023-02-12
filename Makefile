@@ -207,7 +207,7 @@ install: $(PLUGIN_SO)
 	$(MKDIR_P) "$$dest_cfg" "$$dest_cfg_alt" "$$dest_share"; \
 	$(INSTALL) -m 0644 tuxwetter.cfg tuxwetter.conf tuxwetter.mcfg "$$dest_cfg/"; \
 	$(INSTALL) -m 0644 tuxwetter.cfg tuxwetter.conf tuxwetter.mcfg "$$dest_cfg_alt/" || true; \
-	$(INSTALL) -m 0644 tuxwetter.png tuxwetter_hint.png startbild.jpg "$$dest_share/"; \
+	$(INSTALL) -m 0644 tuxwetter.png tuxwetter_hint.png tuxwetter.jpg "$$dest_share/"; \
 	if [ -f convert.list ]; then $(INSTALL) -m 0644 convert.list "$$dest_cfg/"; fi; \
 	if [ -f convert.list ]; then $(INSTALL) -m 0644 convert.list "$$dest_cfg_alt/" || true; fi; \
 	if [ -d icons ]; then $(MKDIR_P) "$$dest_share/icons"; cp -a icons/. "$$dest_share/icons/"; fi; \
