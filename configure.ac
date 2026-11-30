@@ -286,8 +286,8 @@ AM_CONDITIONAL(ENABLE_MEDIATHEK, test "$enable_mediathek" = "yes")
 
 AC_ARG_ENABLE(mtv,
 	AS_HELP_STRING([--enable-mtv], [enable mtv @<:@default=no@:>@]),
-	[enable_mtv="yes"],
-	[enable_mtv="$enableval"])
+	[enable_mtv="$enableval"],
+	[enable_mtv="no"])
 AM_CONDITIONAL(ENABLE_MTV, test "$enable_mtv" = "yes")
 
 AC_ARG_ENABLE(netzkino,
@@ -476,7 +476,7 @@ AM_CONDITIONAL(ENABLE_STREAMLINK_SAMSUNGTVPLUS, test "$enable_streamlink_samsung
 
 AC_ARG_ENABLE(autoreboot,
 	AS_HELP_STRING([--enable-autoreboot], [enable autoreboot @<:@default=yes@:>@]),
-	[enable_autoreboot"$enableval"],
+	[enable_autoreboot="$enableval"],
 	[enable_autoreboot="yes"])
 AM_CONDITIONAL(ENABLE_AUTOREBOOT, test "$enable_autoreboot" = "yes")
 
@@ -518,8 +518,8 @@ AM_CONDITIONAL(ENABLE_SMARTHOMEINFO, test "$enable_smarthomeinfo" = "yes")
 
 AC_ARG_ENABLE(wortraten,
 	AS_HELP_STRING([--enable-wortraten], [enable wortraten @<:@default=no@:>@]),
-	[enable_wortraten="yes"],
-	[enable_wortraten="$enableval"])
+	[enable_wortraten="$enableval"],
+	[enable_wortraten="no"])
 AM_CONDITIONAL(ENABLE_WORTRATEN, test "$enable_wortraten" = "yes")
 
 AC_CONFIG_FILES([
