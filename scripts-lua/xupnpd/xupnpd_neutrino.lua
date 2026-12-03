@@ -32,69 +32,6 @@ local function json_decode(s)
 	return require("cjson").decode(s)
 end
 
-function isFile(name)
-	if type(name)~="string" then return false end
-	local f = io.open(name)
-	if f then
-		f:close()
-		return true
-	end
-	return false
-end
-
-local function get_logo_hdd_dir()
-	local d = nil
-	local f = io.open("/var/tuxbox/config/neutrino.conf", "r")
-	if f then
-		for line in f:lines() do
-			local _d = line:match("logo_hdd_dir=(.*)")
-			if _d then
-				d = _d
-				goto continue
-			end
-		end
-		::continue::
-		f:close()
-	end
-	if d then
-		log(0, "get_logo_hdd_dir: logo_hdd_dir="..d)
-	end
-	return d
-end
-
-local logo_hdd_dir = get_logo_hdd_dir()
-local logo_flash_dir = "/usr/share/tuxbox/neutrino/icons/logo"
-local logo_flash_dir_var = "/var/tuxbox/icons/logo"
-
-local function get_logo(id, name)
-	Path = {logo_hdd_dir, logo_flash_dir_var, logo_flash_dir}
-	local x=5
-	if string.sub(id ,5,5) == '0' then
-		x = x + 1
-		if string.sub(id ,6,6) == '0' then
-			x = x + 1
-			if string.sub(id ,7,7) == '0' then
-				x = x + 1
-			end
-		end
-	end
-	id = string.sub(id ,x,16)
-
-	chan = {name,id}
-	for v, varPath in pairs(Path) do
-		for v2, varChan in pairs(chan) do
-			file = varPath .."/" .. varChan
-			if isFile(file .. ".png") then
-				return file .. ".png"
-			end
-			if isFile(file .. ".jpg") then
-				return file .. ".jpg"
-			end
-		end
-	end
-	return nil
-end
-
 local function get_bouquets(s)
 	local btable={}
 	for string in string.gmatch(s, "(.-)%c") do
@@ -174,6 +111,37 @@ local function api_get(feed, path)
 		return nil
 	end
 	return t
+end
+
+-- The channel pictures: ni-web hands each one out under
+-- /api/v1/channels/<id>/logo. The player fetches it itself, so the address
+-- has to be one it can reach: the feed's, or for a feed on this box
+-- (localhost) the box's own address in the network.
+local function logo_base(feed, sysip)
+	local host = feed
+	if host == "localhost" or host:match("^127%.") then
+		host = sysip and sysip:match("^http://([^:/]+)")
+	end
+	if not host or host == "" then
+		return nil
+	end
+	return "http://"..host.."/api/v1/channels/"
+end
+
+-- the ids of the channels of the mode that have a picture; empty if ni-web
+-- does not say, then the lists go without pictures
+local function api_logos(feed, mode)
+	local have = {}
+	local t = api_get(feed, "channels/logos?mode="..string.lower(mode).."&files=true")
+	if not t or type(t.items) ~= "table" then
+		return have
+	end
+	for _, l in ipairs(t.items) do
+		if type(l.id) == "string" and type(l.path) == "string" and l.path ~= "" then
+			have[string.lower(l.id)] = true
+		end
+	end
+	return have
 end
 
 -- the user bouquets that are not hidden and hold channels of the mode, as
@@ -266,8 +234,11 @@ local function save_bouquets(feed, friendly_name, mode, sysip)
 	local feedspath = cfg.feeds_path
 
 	local read_channels = api_channels
+	local logos = {}
 	local bouquets = api_bouquets(feed, mode)
-	if not bouquets then
+	if bouquets then
+		logos = api_logos(feed, mode)
+	else
 		log(0, "no /api/v1 answer from "..feed..", trying /control/")
 		read_channels = legacy_channels
 		bouquets = legacy_bouquets(feed, mode)
@@ -275,6 +246,7 @@ local function save_bouquets(feed, friendly_name, mode, sysip)
 	if not bouquets then
 		return nil
 	end
+	local logo_url = logo_base(feed, sysip)
 
 	local written = 0
 	for _, b in ipairs(bouquets) do
@@ -293,11 +265,10 @@ local function save_bouquets(feed, friendly_name, mode, sysip)
 				local id = channelt[1];
 				local name = channelt[2];
 
-				local logo = get_logo(id, name)
-				if logo == nil then
-					m3ufile:write("#EXTINF:0,"..name.."\n")
+				if logo_url and logos[string.lower(id)] then
+					m3ufile:write("#EXTINF:0 logo="..logo_url..id.."/logo,"..name.."\n")
 				else
-					m3ufile:write("#EXTINF:0 logo="..sysip..logo .." ,"..name.."\n")
+					m3ufile:write("#EXTINF:0,"..name.."\n")
 				end
 
 				m3ufile:write("http://"..feed..":31339/id="..id.."\n")
