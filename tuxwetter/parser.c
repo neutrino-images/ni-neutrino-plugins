@@ -572,7 +572,7 @@ int parser(char *citycode, const char *trans, int metric, int inet, int ctmo)
 						else
 						{
 							if (!strcmp(keyname,"currently") || !strcmp(keyname,"data"))
-								sprintf(keyname_tmp, keyname);
+								snprintf(keyname_tmp, sizeof(keyname_tmp), "%s", keyname);
 							else
 								keyname_tmp[0]='\0';
 							//printf("	skip %s\n",keyname);
