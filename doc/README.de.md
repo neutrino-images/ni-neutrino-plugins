@@ -18,10 +18,17 @@ Neutrino mit Lua, `cjson`, `curl` und CA-Zertifikat unter `/etc/ssl/certs/ca-cer
 Für echte Kraftstoffpreise wird ein **eigener Tankerkönig-API-Key** benötigt.
 
 ## Installation
-1. `clevertanken.lua` und `clevertanken.cfg` nach `/usr/share/tuxbox/neutrino/plugins/` kopieren.
-2. **Nur bei Neuinstallation:** `clevertanken.beispiel.conf` nach `/var/tuxbox/config/clevertanken.conf` kopieren und den Demo-Schlüssel durch den eigenen API-Key ersetzen.
-3. **Bei Updates:** Die vorhandene `/var/tuxbox/config/clevertanken.conf` **nicht überschreiben**. Die Favoriten bleiben in ihrer separaten Datei erhalten.
-4. Plugin starten; über BLAU → Einstellungen → OK den Standort per PLZ auswählen.
+Images bauen das Plugin über das Rezept in der Schicht meta-neutrino. Von Hand:
+
+```bash
+make install DESTDIR=$PWD/dist
+```
+
+Das legt `clevertanken.lua` und `clevertanken.cfg` nach `dist/usr/share/tuxbox/neutrino/luaplugins/` und verlinkt sie aus `dist/usr/share/tuxbox/neutrino/plugins/`. `PREFIX`, `PLUGIN_SUBDIR` und `LUAPLUGIN_SUBDIR` setzen andere Pfade; sind beide Unterordner gleich, wird einmal installiert und nichts verlinkt. Mit `CONFIGDIR=<Verzeichnis>` kommt die Beispielkonfiguration `plugin/clevertanken.conf` dorthin; eine vorhandene Konfiguration bleibt unangetastet. `make check` lässt luajit das Plugin einlesen.
+
+1. **Nur bei Neuinstallation:** In `/var/tuxbox/config/clevertanken.conf` den Demo-Schlüssel durch den eigenen API-Key ersetzen. Fehlt die Datei, `plugin/clevertanken.conf` dorthin kopieren.
+2. **Bei Updates:** Die vorhandene `/var/tuxbox/config/clevertanken.conf` **nicht überschreiben**. Die Favoriten bleiben in ihrer separaten Datei erhalten.
+3. Plugin starten; über BLAU → Einstellungen → OK den Standort per PLZ auswählen.
 
 ## Bedienung
 **Hauptansicht:** ROT schließen, GRÜN aktualisieren, GELB Kraftstoff wechseln, BLAU Einstellungen; AUF/AB Tankstelle auswählen, OK Details, LINKS/RECHTS Seitenwechsel.
