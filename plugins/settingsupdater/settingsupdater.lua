@@ -60,11 +60,17 @@ n = neutrino()
 fh = filehelpers.new()
 tmp = "/tmp/settingupdate"
 neutrino_conf_base = "/var/tuxbox/config"
+if DIR and DIR.CONFIGDIR then
+	neutrino_conf_base = DIR.CONFIGDIR
+end
 icondir = "/usr/share/tuxbox/neutrino/icons"
 this_dir = debug.getinfo(1,"S").source:sub(2):match("(.*/)")
 bgimage = this_dir .. "settingsupdater.png"
 neutrino_conf = neutrino_conf_base .. "/neutrino.conf"
 zapitdir = neutrino_conf_base .. "/zapit"
+if DIR and DIR.ZAPITDIR then
+	zapitdir = DIR.ZAPITDIR
+end
 setting_intro = tmp .. "/lua"
 settingupdater_cfg = neutrino_conf_base .. "/settingupdater.cfg"
 

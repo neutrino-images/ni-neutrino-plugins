@@ -28,11 +28,16 @@ local conf = {}
 local on="ein"
 local off="aus"
 
+local config_dir = "/var/tuxbox/config"
+if DIR and DIR.CONFIGDIR then
+	config_dir = DIR.CONFIGDIR
+end
+
 function get_confFile()
-	return "/var/tuxbox/config/mtv.conf"
+	return config_dir .. "/mtv.conf"
 end
 function get_conf_mtvfavFile()
-	return "/var/tuxbox/config/mtvfav.conf"
+	return config_dir .. "/mtvfav.conf"
 end
 
 function hideMenu(menu)

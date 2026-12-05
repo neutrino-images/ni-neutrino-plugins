@@ -29,7 +29,11 @@ local conf = {}
 
 function loadConfig()
 	local Nconfig	= configfile.new()
-	Nconfig:loadConfig("/var/tuxbox/config/neutrino.conf")
+	local config_dir = "/var/tuxbox/config"
+	if DIR and DIR.CONFIGDIR then
+		config_dir = DIR.CONFIGDIR
+	end
+	Nconfig:loadConfig(config_dir .. "/neutrino.conf")
 	conf.corner_on = Nconfig:getInt32("rounded_corners", 0)
 	conf.corner_large = 0
 	conf.corner_top = 0
