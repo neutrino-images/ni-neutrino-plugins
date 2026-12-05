@@ -6,6 +6,7 @@
 void get_rc_device(char *rc_device)
 {
 	char line[128];
+	char *p;
 	int event;
 	FILE *f;
 
@@ -25,11 +26,10 @@ void get_rc_device(char *rc_device)
 			{
 				while (fgets(line, sizeof(line), f))
 				{
-					if (strstr(line, "Handlers=") && strstr(line, "event"))
+					if (strstr(line, "Handlers=") && (p = strstr(line, "event")))
 					{
-						sscanf(line, "%*sevent%d", &event);
-						//printf("using: event%d\n", event);
-						sprintf(rc_device, "%s%d", "/dev/input/event", event);
+						if (sscanf(p, "event%d", &event) == 1)
+							sprintf(rc_device, "%s%d", "/dev/input/event", event);
 						break;
 					}
 				}
