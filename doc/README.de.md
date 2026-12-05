@@ -26,8 +26,10 @@ make install DESTDIR=$PWD/dist
 
 Das legt `clevertanken.lua` und `clevertanken.cfg` nach `dist/usr/share/tuxbox/neutrino/luaplugins/` und verlinkt sie aus `dist/usr/share/tuxbox/neutrino/plugins/`. `PREFIX`, `PLUGIN_SUBDIR` und `LUAPLUGIN_SUBDIR` setzen andere Pfade; sind beide Unterordner gleich, wird einmal installiert und nichts verlinkt. Mit `CONFIGDIR=<Verzeichnis>` kommt die Beispielkonfiguration `plugin/clevertanken.conf` dorthin; eine vorhandene Konfiguration bleibt unangetastet. `make check` lässt luajit das Plugin einlesen.
 
-1. **Nur bei Neuinstallation:** In `/var/tuxbox/config/clevertanken.conf` den Demo-Schlüssel durch den eigenen API-Key ersetzen. Fehlt die Datei, `plugin/clevertanken.conf` dorthin kopieren.
-2. **Bei Updates:** Die vorhandene `/var/tuxbox/config/clevertanken.conf` **nicht überschreiben**. Die Favoriten bleiben in ihrer separaten Datei erhalten.
+Die Konfiguration liegt im Konfigurationsverzeichnis von Neutrino (`DIR.CONFIGDIR`, je nach Image z. B. `/var/tuxbox/config` oder `/etc/neutrino/config`), unten kurz `<config>`.
+
+1. **Nur bei Neuinstallation:** In `<config>/clevertanken.conf` den Demo-Schlüssel durch den eigenen API-Key ersetzen. Fehlt die Datei, `plugin/clevertanken.conf` dorthin kopieren.
+2. **Bei Updates:** Die vorhandene `<config>/clevertanken.conf` **nicht überschreiben**. Die Favoriten bleiben in ihrer separaten Datei erhalten.
 3. Plugin starten; über BLAU → Einstellungen → OK den Standort per PLZ auswählen.
 
 ## Bedienung
@@ -37,7 +39,7 @@ Das legt `clevertanken.lua` und `clevertanken.cfg` nach `dist/usr/share/tuxbox/n
 
 **Favoriten:** GRÜN aktuellen Standort speichern (maximal fünf; keine doppelten Standorte), AUF/AB auswählen, OK übernehmen, GELB zweimal löschen, ROT zurück. Der aktive Standort wird gekennzeichnet.
 
-Die Favoriten werden in `/var/tuxbox/config/clevertanken_favorites.json` gespeichert; diese Datei enthält keinen API-Key und darf beim Update nicht überschrieben werden.
+Die Favoriten werden in `<config>/clevertanken_favorites.json` gespeichert; diese Datei enthält keinen API-Key und darf beim Update nicht überschrieben werden.
 
 ## Datenschutz und Repository
 **Nie** persönliche Konfigurationen oder Laufzeitdateien committen: `clevertanken.conf`, `clevertanken_favorites.json`, `clevertanken_cache.json`, `clevertanken_history.tsv`.

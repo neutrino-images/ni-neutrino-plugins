@@ -1,11 +1,18 @@
 -- CleverTanken v0.6.7 - Neutrino Lua
 -- Tankerkoenig data: CC BY 4.0 - https://creativecommons.tankerkoenig.de
+-- Copyright (C) 2026 Tuxbox-Project (configuration directory)
 local n=neutrino()
 local json=require('cjson')
 local CA='/etc/ssl/certs/ca-certificates.crt'
 local TMP='/tmp/clevertanken.json'
 local ZIPTMP='/tmp/clevertanken_plz.json'
-local CONF='/var/tuxbox/config/clevertanken.conf'
+-- Neutrino exports its configuration directory, whose path depends on
+-- the build; the fallback serves builds without the DIR table.
+local config_dir='/var/tuxbox/config'
+if DIR and DIR.CONFIGDIR then
+  config_dir=DIR.CONFIGDIR
+end
+local CONF=config_dir..'/clevertanken.conf'
 local DEMO='00000000-0000-0000-0000-000000000002'
 local cfg={apikey=DEMO,location='Berlin (Demo)',lat=52.521,lng=13.438,radius=1.5,fuel='diesel',sort='price'}
 local fuels={'diesel','e5','e10'}
@@ -59,7 +66,7 @@ local function shellquote(s) return "'"..tostring(s):gsub("'", "'\\''").."'" end
 -- Dauerhafter Cache pro Standort, Radius und Kraftstoff.
 -- Global mindestens 60 s zwischen echten Tankerkoenig-API-Aufrufen;
 -- derselbe Datensatz wird maximal alle 300 s erneut angefordert.
-local CACHE='/var/tuxbox/config/clevertanken_cache.json'
+local CACHE=config_dir..'/clevertanken_cache.json'
 local GLOBAL_WAIT=60
 local SAME_WAIT=300
 local function cache_key()
@@ -126,7 +133,7 @@ local function fetch()
 end
 -- Lokale Preishistorie: je Tankstelle/Kraftstoff ein Messwert pro Abruf.
 -- Keine Hintergrundabfragen; Vergleich nur bei passenden Messungen vom Vortag.
-local HISTORY='/var/tuxbox/config/clevertanken_history.tsv'
+local HISTORY=config_dir..'/clevertanken_history.tsv'
 local MAX_HISTORY_AGE=8*86400
 local function station_id(s)
   return tostring(s.id or '')
@@ -382,7 +389,7 @@ local function postcode_dialog()
 end
 
 -- Favoriten separat speichern; API-Key bleibt ausschliesslich in clevertanken.conf.
-local FAVORITES='/var/tuxbox/config/clevertanken_favorites.json'
+local FAVORITES=config_dir..'/clevertanken_favorites.json'
 local MAX_FAVORITES=5
 local function load_favorites()
   local f=io.open(FAVORITES,'rb')

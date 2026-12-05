@@ -57,8 +57,10 @@ existing configuration is left alone.
 
 ## Configuration
 
-The plugin reads `/var/tuxbox/config/clevertanken.conf`. Put your own
-API key into `apikey`; if the file is missing, copy
+The plugin reads `clevertanken.conf` from Neutrino's configuration
+directory (`DIR.CONFIGDIR`, depending on the image for example
+`/var/tuxbox/config` or `/etc/neutrino/config`). Put your own API key
+into `apikey`; if the file is missing, copy
 `plugin/clevertanken.conf` there first. The location is chosen in the
 plugin: BLUE (settings), then OK for the postcode search. The plugin
 writes the other keys (`location`, `lat`, `lng`, `radius`, `fuel`)
