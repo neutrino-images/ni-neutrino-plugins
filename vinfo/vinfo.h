@@ -5,10 +5,7 @@
 #define SUPPORT "www.neutrino-images.de"
 #define COPYRIGHT "luke777, FlatTV"
 
-enum {
-	false,
-	true
-};
+#include <stdbool.h>
 
 enum {
 	CCCAM,

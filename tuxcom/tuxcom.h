@@ -610,7 +610,7 @@ void	          	ReadSettings();
 void	          	WriteSettings();
 void	          	DoExecute(char* szAction, int showoutput);
 int 				DoCopy(struct fileentry* pfe, int typ, int checkmode, char* szZipCommand);
-void 				DoZipCopyEnd();
+void 				DoZipCopyEnd(char* szZipCommand);
 int 				DoMove(struct fileentry* pfe, int typ, int checktype);
 void	          	DoViewFile();
 void	          	DoEditFile(char* szFile, char* szTitle, int writable);

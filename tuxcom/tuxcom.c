@@ -37,8 +37,9 @@ static int stride;
  * GetRCCode  (Code from Tuxmail)
  ******************************************************************************/
 
-int GetRCCode()
+int GetRCCode(int mode)
 {
+	(void)mode; /* RC_NORMAL or RC_EDIT, not evaluated */
 	static int count = 0;
 	//get code
 	struct input_event ev;
