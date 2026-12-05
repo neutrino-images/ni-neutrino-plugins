@@ -1517,7 +1517,7 @@ static int get_webpage(const char *path, char *out, size_t size)
 	FILE *pipe;
 	size_t got = 0, n;
 
-	snprintf(cmd, sizeof(cmd), "wget -q -O - http://127.0.0.1:%d%s", get_webport(), path);
+	snprintf(cmd, sizeof(cmd), "wget -q -T 5 -O - http://127.0.0.1:%d%s", get_webport(), path);
 	pipe = popen(cmd, "r");
 	if (pipe == NULL) {
 		perror("popen");
