@@ -125,7 +125,11 @@ function init()
 	selected_movie_id = 0;
 	selected_stream_id = 0;
 	mode = 0;
-	config_file = "/var/tuxbox/config/netzkino.conf";
+	config_dir = "/var/tuxbox/config";
+	if DIR and DIR.CONFIGDIR then
+		config_dir = DIR.CONFIGDIR;
+	end
+	config_file = config_dir .. "/netzkino.conf";
 
 	-- use netzkino icon placed in same dir as the plugin ...
 	--netzkino_png = script_path() .. "netzkino.png"
@@ -416,7 +420,7 @@ end
 function get_timing_menu()
 	local ret = 0
 
-	local conf = io.open("/var/tuxbox/config/neutrino.conf", "r")
+	local conf = io.open(config_dir .. "/neutrino.conf", "r")
 	if conf then
 		for line in conf:lines() do
 			local key, val = line:match("^([^=#]+)=([^\n]*)")
@@ -499,7 +503,7 @@ function download_stream(_id)
 		end
 		cf:close();
 	else
-		local nc = io.open("/var/tuxbox/config/neutrino.conf", "r")
+		local nc = io.open(config_dir .. "/neutrino.conf", "r")
 		if nc then
 			for l in nc:lines() do
 				local key, val = l:match("^([^=#]+)=([^\n]*)")
