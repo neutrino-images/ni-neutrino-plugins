@@ -55,10 +55,13 @@ PLUGIN_LEGACY_DIR ?= $(DESTDIR)$(PREFIX)/var/tuxbox/plugins
 # --- Compiler flags ----------------------------------------------------------
 CXXFLAGS += -std=gnu++11 -fPIC -Wall -Wextra
 # Neutrino's own config.h must win over the fallback shipped here: on a real
-# box it carries the correct HAVE_* / hardware settings. The local config.h is
-# only a fallback for a standalone build without a configured Neutrino tree.
+# box it carries the correct HAVE_* / hardware settings. standalone/config.h
+# is only a fallback for a standalone build without a configured Neutrino
+# tree. It has a directory of its own so that it does not hide the config.h
+# that configure writes for the automake build.
 CXXFLAGS += -I$(NEUTRINO_BUILD_DIR)
 CXXFLAGS += -I.
+CXXFLAGS += -Istandalone
 CXXFLAGS += -I$(NEUTRINO_SRC_DIR)/src
 CXXFLAGS += -I$(NEUTRINO_SRC_DIR)/src/zapit/include
 CXXFLAGS += -I$(NEUTRINO_SRC_DIR)/lib
@@ -121,7 +124,8 @@ TW_CONFIG_DEF := -DCONFIGDIR=\"$(CONFIGDIR_VAL)\"
 HAVE_GENERIC_HARDWARE ?= 1
 TW_HW_DEF := -DHAVE_GENERIC_HARDWARE=$(HAVE_GENERIC_HARDWARE)
 
-TW_INCLUDES := -I$(NEUTRINO_BUILD_DIR) -I$(TW_SRC_DIR) -I$(NEUTRINO_SRC_DIR)/src \
+TW_INCLUDES := -I$(NEUTRINO_BUILD_DIR) -I$(TW_SRC_DIR) -I$(TW_SRC_DIR)/standalone \
+	-I$(NEUTRINO_SRC_DIR)/src \
 	-I$(NEUTRINO_INSTALL_DIR)$(PREFIX)/include \
 	-I$(NEUTRINO_INSTALL_DIR)$(PREFIX)/include/freetype2 \
 	-I$(NEUTRINO_INSTALL_DIR)$(PREFIX)/include/libpng16 \

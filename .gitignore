@@ -6,9 +6,10 @@ autom4te.cache
 aclocal.m4
 compile
 config.*
-# ...but config.h is ours: the fallback config used only when no configured
-# Neutrino build tree is available. Neutrino's own config.h takes precedence.
-!config.h
+# ...but standalone/config.h is ours: the fallback config used only when no
+# configured Neutrino build tree is available. Neutrino's own config.h takes
+# precedence.
+!standalone/config.h
 configure
 depcomp
 install-sh
