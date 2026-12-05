@@ -24,7 +24,7 @@
 
 char mtds[MAX_MTD_DEVICES][BUFFER_SIZE];
 
-extern int correct_string();
+extern void correct_string(char *strg);
 
 int get_mtd(void)
 {
