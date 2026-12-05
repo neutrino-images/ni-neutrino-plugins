@@ -8,6 +8,12 @@ function pop(cmd)
 	return s
 end
 
+local function unescape_uri(url)
+	return (url:gsub("%%(%x%x)", function(hex)
+		return string.char(tonumber(hex, 16))
+	end))
+end
+
 function media.getVideoUrl(yurl)
 	if yurl == nil then return 0 end
 
