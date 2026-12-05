@@ -4895,7 +4895,8 @@ static void BasicHeader(char *out, size_t size)
 static void Refused(const char *what, int status)
 {
 	if (status == 401 || status == 403)
-		LogMsg("%s refused (%d): the token in WEBTOKEN is missing in api_tokens of nhttpd-access.conf or its level is too low", what, status);
+		LogMsg("%s refused (%d): the token in WEBTOKEN is missing in api_tokens of nhttpd-access.conf, its level is too low, "
+			"or the box still waits for a password of its own", what, status);
 	else
 		LogMsg("%s failed (%d)", what, status);
 }
@@ -4920,6 +4921,13 @@ static void ShowOnTv(const char *text, int box)
 			free(enc);
 			if (Accepted(status))
 				return;
+			/* 409: a message sent through /api/v1 is still on the screen. Asking
+			   /control/message would open a second one over it. */
+			if (status == 409)
+			{
+				LogMsg("/api/v1/osd/message: a message is still on the screen, this one is left out");
+				return;
+			}
 			Refused("/api/v1/osd/message", status);
 		}
 		else
@@ -4954,6 +4962,12 @@ static void StartPlugin(void)
 		status = HttpRequest("POST", "/api/v1/plugins/" PLUGINNAME "/start", auth, NULL);
 		if (Accepted(status))
 			return;
+		// 409: a plugin is running, and the box drops a start over /control/ too
+		if (status == 409)
+		{
+			LogMsg("/api/v1/plugins/" PLUGINNAME "/start: another plugin is running, not started");
+			return;
+		}
 		Refused("/api/v1/plugins/" PLUGINNAME "/start", status);
 	}
 
