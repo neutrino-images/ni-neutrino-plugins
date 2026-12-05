@@ -38,7 +38,7 @@ function media.getVideoUrl(yurl)
 			end
 		end
 	end
-	data = pop("python /usr/bin/yt-dlp --dump-single-json " .. yurl)
+	data = pop("/usr/bin/yt-dlp --dump-single-json " .. yurl)
 	local itagnum = 0
 	local urls = {}
 	media.VideoUrl = nil
