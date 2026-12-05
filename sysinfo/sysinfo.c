@@ -1569,7 +1569,10 @@ static int json_string(const char *json, const char *key, char *out, size_t size
 					case 'f': c = '\f'; break;
 					case 'u': {
 						unsigned int u;
-						if (sscanf(p, "%4x", &u) != 1)
+						// four hex digits, or p += 4 below would step past the end
+						if (!isxdigit((unsigned char)p[0]) || !isxdigit((unsigned char)p[1]) ||
+						    !isxdigit((unsigned char)p[2]) || !isxdigit((unsigned char)p[3]) ||
+						    sscanf(p, "%4x", &u) != 1)
 							return -1;
 						p += 4;
 						// names are ASCII; anything else is shown as '?'
