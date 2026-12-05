@@ -25,11 +25,11 @@
 #endif
 
 #include <stdint.h>
+#include <stdbool.h>
 
 #include <ft2build.h>
 #include FT_FREETYPE_H
 
-typedef enum { false = 0, true = !false } bool;
 static int fd = -1, bpp = 0, xres = 0, yres = 0, stride = 0;
 static unsigned char * lcd_buffer = NULL;
 
