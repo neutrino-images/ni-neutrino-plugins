@@ -1,16 +1,13 @@
 # Portable build + install for the tuxwetter Neutrino plugin.
 #
-# This Makefile is the single source of build truth for this plugin: the
-# generic PC builder and the OE recipe both call `all` + `install` and pass
-# the toolchain vars and destination knobs below. No build logic lives
-# outside this file.
-#
 # It produces a real dlopen-able .so against the Neutrino API (tw_*.cpp),
 # wrapping the legacy tuxwetter core (tuxwetter.c and friends) whose main()
-# is renamed to tuxwetter_entry.
+# is renamed to tuxwetter_entry. A caller runs `all` + `install` and passes
+# the toolchain vars and destination knobs below.
 #
-# Makefile.am / build.sh are the retired autotools + exec-model build and are
-# kept for reference only; they are not the build path.
+# The images do not use this file: their recipe builds the standalone
+# program through Makefile.am (autotools). build.sh is the retired
+# hand-written build of that program and is kept for reference only.
 
 PLUGIN_NAME ?= tuxwetter-neutrino
 
