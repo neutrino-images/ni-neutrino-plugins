@@ -1,4 +1,4 @@
-# CleverTanken 0.6.7
+# CleverTanken
 
 Lua-Plugin für Neutrino zur Anzeige aktueller Kraftstoffpreise von Tankstellen in der Umgebung.
 
@@ -24,7 +24,7 @@ Images bauen das Plugin über das Rezept in der Schicht meta-neutrino. Von Hand:
 make install DESTDIR=$PWD/dist
 ```
 
-Das legt `clevertanken.lua` und `clevertanken.cfg` nach `dist/usr/share/tuxbox/neutrino/luaplugins/` und verlinkt sie aus `dist/usr/share/tuxbox/neutrino/plugins/`. `PREFIX`, `PLUGIN_SUBDIR` und `LUAPLUGIN_SUBDIR` setzen andere Pfade; sind beide Unterordner gleich, wird einmal installiert und nichts verlinkt. Mit `CONFIGDIR=<Verzeichnis>` kommt die Beispielkonfiguration `plugin/clevertanken.conf` dorthin; eine vorhandene Konfiguration bleibt unangetastet. `make check` lässt luajit das Plugin einlesen.
+Das legt `clevertanken.lua`, `clevertanken.cfg` und den Ordner `clevertanken/` mit der Datei `VERSION` nach `dist/usr/share/tuxbox/neutrino/luaplugins/` und verlinkt sie aus `dist/usr/share/tuxbox/neutrino/plugins/`. `PREFIX`, `PLUGIN_SUBDIR` und `LUAPLUGIN_SUBDIR` setzen andere Pfade; sind beide Unterordner gleich, wird einmal installiert und nichts verlinkt. Mit `CONFIGDIR=<Verzeichnis>` kommt die Beispielkonfiguration `plugin/clevertanken.conf` dorthin; eine vorhandene Konfiguration bleibt unangetastet. `make check` lässt luajit das Plugin einlesen. Die Version steht nur in `plugin/clevertanken/VERSION`; das Plugin zeigt sie im Fenstertitel.
 
 Die Konfiguration liegt im Konfigurationsverzeichnis von Neutrino (`DIR.CONFIGDIR`, je nach Image z. B. `/var/tuxbox/config` oder `/etc/neutrino/config`), unten kurz `<config>`.
 

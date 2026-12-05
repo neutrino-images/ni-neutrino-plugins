@@ -33,6 +33,8 @@ texts are German only; `doc/README.de.md` describes the keys.
 - `plugin/clevertanken.lua` – the plugin
 - `plugin/clevertanken.cfg` – the plugin descriptor
 - `plugin/clevertanken.conf` – example configuration with the demo key
+- `plugin/clevertanken/VERSION` – the version, the only place it is kept;
+  the plugin shows it in its window titles
 - `doc/README.de.md` – the German documentation
 - `LICENSE` – GNU General Public License, version 3
 
@@ -45,7 +47,8 @@ By hand:
 make install DESTDIR=$PWD/dist
 ```
 
-This installs `clevertanken.lua` and `clevertanken.cfg` into
+This installs `clevertanken.lua`, `clevertanken.cfg` and the directory
+`clevertanken/` with `VERSION` into
 `dist/usr/share/tuxbox/neutrino/luaplugins/` and links them from
 `dist/usr/share/tuxbox/neutrino/plugins/`. `PREFIX`, `PLUGIN_SUBDIR` and
 `LUAPLUGIN_SUBDIR` set other paths; when both subdirectories are the

@@ -30,12 +30,14 @@ ifeq ($(LUAPLUGIN_DIR),)
 endif
 
 SOURCE_DIR  ?= $(CURDIR)/plugin
+PLUGIN_SRC  := $(SOURCE_DIR)/$(PLUGIN_NAME)
 PLUGIN_LUA  := $(SOURCE_DIR)/$(PLUGIN_NAME).lua
 PLUGIN_CFG  := $(SOURCE_DIR)/$(PLUGIN_NAME).cfg
 PLUGIN_CONF := $(SOURCE_DIR)/$(PLUGIN_NAME).conf
 
 INSTALL ?= install
 RM      ?= rm -f
+RMR     ?= rm -rf
 LN      ?= ln -sf
 MKDIR   ?= install -d
 LUA     ?= luajit
@@ -50,7 +52,8 @@ if [ -n "$(PROGRAM_TRANSFORM_NAME)" ]; then \
 	name=$$(printf '%s' "$$name" | sed '$(PROGRAM_TRANSFORM_NAME)'); \
 fi; \
 lua_dst="$$name.lua"; \
-cfg_dst="$$name.cfg"
+cfg_dst="$$name.cfg"; \
+dir_dst="$$name"
 endef
 
 PRIMARY_DIR := $(LUAPLUGIN_DIR)
@@ -69,8 +72,10 @@ define install_target
 $(call compute_names); \
 if [ -n "$1" ]; then \
 	$(MKDIR) "$1"; \
+	$(MKDIR) "$1/$$dir_dst"; \
 	$(INSTALL) -m 0644 "$(PLUGIN_LUA)" "$1/$$lua_dst"; \
 	$(INSTALL) -m 0644 "$(PLUGIN_CFG)" "$1/$$cfg_dst"; \
+	$(INSTALL) -m 0644 "$(PLUGIN_SRC)/VERSION" "$1/$$dir_dst/VERSION"; \
 fi
 endef
 
@@ -80,6 +85,7 @@ $(call compute_names); \
 if [ -n "$1" ]; then \
 	$(RM) "$1/$$lua_dst"; \
 	$(RM) "$1/$$cfg_dst"; \
+	$(RMR) "$1/$$dir_dst"; \
 fi
 endef
 
@@ -96,13 +102,15 @@ if [ "$(dir $(PRIMARY_DIR))" = "$(dir $(SECONDARY_DIR))" ]; then \
 fi; \
 if [ -n "$$dst" ]; then \
 	$(MKDIR) "$$dst"; \
-	$(RM) "$$dst/$$lua_dst" "$$dst/$$cfg_dst"; \
+	$(RMR) "$$dst/$$lua_dst" "$$dst/$$cfg_dst" "$$dst/$$dir_dst"; \
 	if [ -n "$$rel_prefix" ]; then \
 		$(LN) "$$rel_prefix/$$lua_dst" "$$dst/$$lua_dst"; \
 		$(LN) "$$rel_prefix/$$cfg_dst" "$$dst/$$cfg_dst"; \
+		$(LN) "$$rel_prefix/$$dir_dst" "$$dst/$$dir_dst"; \
 	else \
 		$(LN) "$$src/$$lua_dst" "$$dst/$$lua_dst"; \
 		$(LN) "$$src/$$cfg_dst" "$$dst/$$cfg_dst"; \
+		$(LN) "$$src/$$dir_dst" "$$dst/$$dir_dst"; \
 	fi; \
 fi
 endef
