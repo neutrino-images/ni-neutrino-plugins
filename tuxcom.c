@@ -40,8 +40,9 @@ static int sync_blitter = 0;
  ******************************************************************************/
 
 #if defined HAVE_CST_HARDWARE || HAVE_TRIPLEDRAGON || HAVE_SPARK_HARDWARE || defined(HAVE_DUCKBOX_HARDWARE) || HAVE_ARM_HARDWARE || defined(HAVE_GENERIC_HARDWARE)
-int GetRCCode()
+int GetRCCode(int mode)
 {
+	(void)mode; /* RC_NORMAL or RC_EDIT, not evaluated */
 	static int count = 0;
 	//get code
 	struct input_event ev;
