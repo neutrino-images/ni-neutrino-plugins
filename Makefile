@@ -210,7 +210,7 @@ install: $(PLUGIN_SO)
 	$(INSTALL) -m 0644 tuxwetter.png tuxwetter_hint.png tuxwetter.jpg "$$dest_share/"; \
 	if [ -f convert.list ]; then $(INSTALL) -m 0644 convert.list "$$dest_cfg/"; fi; \
 	if [ -f convert.list ]; then $(INSTALL) -m 0644 convert.list "$$dest_cfg_alt/" || true; fi; \
-	if [ -d icons ]; then $(MKDIR_P) "$$dest_share/icons"; cp -a icons/. "$$dest_share/icons/"; fi; \
+	if [ -d icons ]; then $(MKDIR_P) "$$dest_share/icons"; $(INSTALL) -m 0644 icons/*.png "$$dest_share/icons/"; fi; \
 	if [ -d translator ]; then $(MKDIR_P) "$$dest_share/translator"; cp -a translator/. "$$dest_share/translator/"; fi
 
 uninstall:
