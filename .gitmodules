@@ -10,3 +10,6 @@
 [submodule "plugins/webmin-setup"]
 	path = plugins/webmin-setup
 	url = ../plugin-lua-webmin-setup.git
+[submodule "plugins/settingsupdater"]
+	path = plugins/settingsupdater
+	url = ../plugin-lua-settingsupdater.git

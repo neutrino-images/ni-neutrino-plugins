@@ -50,7 +50,7 @@ kopieren oder um eines zu ändern.
 | [`neutrino-mediathek`](https://github.com/tuxbox-neutrino/plugin-lua-neutrino-mediathek) | Neutrino Mediathek | Durchsucht und spielt Mediathek-Inhalte über den Mediathek-Dienst des Projekts | `mediathek` |
 | `rcu_switcher` | Fernbedienung wechseln | Legt fest, auf welches Fernbedienungsmodell die Box hört | `rcu-switcher` |
 | `rss` | RSS | Liest Nachrichten-Feeds (RSS) | `rss` |
-| `settingsupdater` | Settings Updater | Lädt fertige Senderlisten herunter und installiert sie | `settingsupdater` |
+| [`settingsupdater`](https://github.com/tuxbox-neutrino/plugin-lua-settingsupdater) | Settings Updater | Lädt fertige Senderlisten herunter und installiert sie | `settingsupdater` |
 | `stb_backup` | Image sichern | Sichert ein installiertes Image | `stb-backup` |
 | `stb_flash` | Image flashen (online) | Lädt ein Image herunter und schreibt es auf die Box | `stb-flash` |
 | `stb_local-flash` | Image flashen (lokal) | Schreibt ein Image von einem lokalen Laufwerk auf die Box | `stb-flash-local` |

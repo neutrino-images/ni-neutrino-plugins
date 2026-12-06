@@ -48,7 +48,7 @@ does, to copy one to a box by hand, or to change one.
 | [`neutrino-mediathek`](https://github.com/tuxbox-neutrino/plugin-lua-neutrino-mediathek) | Neutrino Mediathek | Searches and plays media library content through the project's Mediathek service | `mediathek` |
 | `rcu_switcher` | RC Switcher | Chooses which remote control model the box obeys | `rcu-switcher` |
 | `rss` | RSS | Reads news feeds (RSS) | `rss` |
-| `settingsupdater` | Settings Updater | Downloads and installs ready-made channel lists | `settingsupdater` |
+| [`settingsupdater`](https://github.com/tuxbox-neutrino/plugin-lua-settingsupdater) | Settings Updater | Downloads and installs ready-made channel lists | `settingsupdater` |
 | `stb_backup` | Backup image | Backs up an installed image | `stb-backup` |
 | `stb_flash` | Flash image online | Downloads an image and writes it to the box | `stb-flash` |
 | `stb_local-flash` | Flash image (local) | Writes an image from a local drive to the box | `stb-flash-local` |
