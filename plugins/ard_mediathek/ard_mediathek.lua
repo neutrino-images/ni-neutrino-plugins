@@ -1184,8 +1184,7 @@ function dl_stream(dl)
 			dlname = conf.dlPath .. "/" .. dlname
 			local script=io.open(dls,"w")
 -- write script
-			script:write
-(
+			script:write(
 'echo "download start" ; \
 wget -q --continue ' .. dl.streamUrl .. ' -O ' .. dlname .. '.mp4 ; \
 if [ $? -eq 0 ]; then \
