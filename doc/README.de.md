@@ -232,19 +232,40 @@ Die Images bauen das Paket mit dem Rezept `replay_git.bb` in
 ## Autoren und Lizenz
 
 Die erste Fassung von 2022 stammt von Jacek Jendrzej (satbaby) und Sven
-Hoefer (vanhofen) und wurde unter der WTFPL, Version 2, veröffentlicht.
+Hoefer (vanhofen). Von der ersten Woche an trug der Kopf der Datei
+diese Zeilen:
+
+```
+Copyright (C) 2022 Jacek Jendrzej 'satbaby'
+Copyright (C) 2022 Sven Hoefer 'vanhofen'
+
+License: WTFPLv2
+```
+
 Das heutige Plugin ist eine Neufassung von jokel aus dem Jahr 2024 mit
-Änderungen von BPanther und anderen. Seine Datei nennt keine eigene
-Lizenz.
+Änderungen von BPanther und anderen. Die Neufassung hat den Kopf der
+Datei ersetzt, und seitdem nennt die Datei weder ein Copyright noch
+eine Lizenz. Einige Zeilen der ersten Fassung stehen noch darin,
+deshalb bleiben ihre Copyright-Zeilen hier erhalten.
 
 Das Plugin ist aus der Plugin-Sammlung eines kompatiblen Forks
 übernommen; die Commits nennen ihre Quelle in der Commit-Message
-(`Origin commit data`). Diese Sammlung hat auf ihrer obersten Ebene
-eine Lizenzdatei, die GNU General Public License, Version 2, und nennt
-für dieses Plugin keine andere Lizenz. Wir gehen deshalb davon aus,
-dass diese Lizenz gilt: Dieses Repository gibt das Plugin unter
-GPL-2.0-only weiter, siehe `LICENSE`, und das Rezept `replay_git.bb`
-gibt das Paket ebenso an.
+(`Origin commit data`). Dieses Repository gibt das Plugin unter
+GPL-2.0-only weiter, siehe `LICENSE`. So kommen wir auf diese Lizenz:
+
+- Die erste Fassung stand unter der WTFPL, Version 2. Diese Lizenz
+  erlaubt jedem, mit dem Werk zu tun, was er will, also auch, es unter
+  einer anderen Lizenz weiterzugeben.
+- Alle späteren Änderungen, darunter die Neufassung, sind in dieser
+  Sammlung entstanden. Die Sammlung hat seit 2019 auf ihrer obersten
+  Ebene eine Lizenzdatei, `COPYING`, mit der GNU General Public
+  License, Version 2. Seit der Neufassung nennt keine Datei des Plugins
+  eine andere Lizenz; wir gehen deshalb davon aus, dass diese
+  Änderungen unter der Lizenz der Sammlung stehen.
+- Kein Autor hat irgendwo „oder jede spätere Version“ geschrieben.
+  Deshalb nennen wir nur Version 2.
+- Das Rezept `replay_git.bb` gab das Paket schon als GPL-2.0-only an,
+  bevor es dieses Repository gab.
 
 Das ist unser Schluss, keine Aussage der Autoren: Die Sammlung sagt
 nicht für jedes Plugin, welche Lizenz gilt. Wenn du zu den Autoren
