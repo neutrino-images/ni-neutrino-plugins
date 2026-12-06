@@ -134,7 +134,9 @@ The list for jumping offers 1, 5, 10 or 25 minutes back, the oldest
 point the stream holds, 1, 5, 10 or 25 minutes forward, and `0` for the
 live position, which Replay plays one minute behind. The title of the
 player shows how many minutes Replay is behind and how many minutes the
-stream holds.
+stream holds. A stream that its broadcaster started anew a short while
+ago holds less: Replay then goes back to that start at most, and the
+title shows the smaller number.
 
 The plugin shows its texts in German only.
 

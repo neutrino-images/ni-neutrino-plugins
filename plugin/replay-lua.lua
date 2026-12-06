@@ -193,14 +193,18 @@ local function utc_seconds(Y, M, D, h, m, s)
 	return ((days * 24 + h) * 60 + m) * 60 + s
 end
 
--- The description with its availabilityStartTime moved later by the given
--- number of minutes. A player counts the segments of a live stream from
--- that time, so it starts that many minutes before the live position.
+-- The description with its availabilityStartTime moved later, and the
+-- number of minutes it was moved by. A player counts the segments of a
+-- live stream from that time, so it starts that many minutes before the
+-- live position. The stream has no segments from before that time: the
+-- move ends one minute before now.
 local function shift_start(mpd, minutes)
 	local Y, M, D, h, m, s = mpd:match('availabilityStartTime="(%d+)%-(%d+)%-(%d+)T(%d+):(%d+):(%d+)')
-	if not Y then return mpd end
-	local t = utc_seconds(tonumber(Y), tonumber(M), tonumber(D), tonumber(h), tonumber(m), tonumber(s)) + minutes * 60
-	return (mpd:gsub('(availabilityStartTime=")%d+%-%d+%-%d+T%d+:%d+:%d+', '%1' .. os.date("!%Y-%m-%dT%H:%M:%S", t), 1))
+	if not Y then return mpd, minutes end
+	local t = utc_seconds(tonumber(Y), tonumber(M), tonumber(D), tonumber(h), tonumber(m), tonumber(s))
+	minutes = math.max(0, math.min(minutes, math.floor((os.time() - t) / 60) - 1))
+	t = t + minutes * 60
+	return (mpd:gsub('(availabilityStartTime=")%d+%-%d+%-%d+T%d+:%d+:%d+', '%1' .. os.date("!%Y-%m-%dT%H:%M:%S", t), 1)), minutes
 end
 
 --------------------------------------- Replay ---------------------------------------
@@ -253,7 +257,7 @@ if mpd_url then
 				trim = trim - math.abs(div)
 			end
 			trim = math.max(1, math.min(trim, max_buffer-1)) -- Livestream Begrenzung
-			output = shift_start(output, trim)
+			output, trim = shift_start(output, trim)
 			putdata(output, outputfile)
 			key_press = replay(sender .. "      <<  " .. trim .. " / " .. max_buffer .. " min.", umlaute(channelinfo[2]), umlaute(channelinfo[4]), fzeit)
 			if key_press == 2 then

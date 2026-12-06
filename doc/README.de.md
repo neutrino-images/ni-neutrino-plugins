@@ -137,7 +137,9 @@ Die Liste zum Springen bietet 1, 5, 10 oder 25 Minuten zurück, den
 ältesten Punkt, den der Stream vorhält, 1, 5, 10 oder 25 Minuten vor und
 `0` für die Live-Position, die Replay mit einer Minute Abstand spielt.
 Der Titel des Players zeigt, wie viele Minuten Replay zurückliegt und
-wie viele Minuten der Stream vorhält.
+wie viele Minuten der Stream vorhält. Hat der Sender den Stream erst vor
+Kurzem neu gestartet, hält er weniger vor: Replay geht dann höchstens
+bis zu diesem Start zurück, und der Titel zeigt die kleinere Zahl.
 
 Das Plugin zeigt seine Texte nur auf Deutsch.
 
