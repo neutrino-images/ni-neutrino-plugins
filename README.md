@@ -83,4 +83,6 @@ make clean
 
 ## License
 
-BSD-2-Clause
+BSD-2-Clause-Views: the two-clause BSD license with the closing sentence
+on views and conclusions. `LICENSE` carries the text from the head of
+`plugin/logoupdater.lua`.
