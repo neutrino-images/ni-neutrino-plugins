@@ -2,7 +2,7 @@
   "name": "lua-logoupdater",
   "version": "2026.7.2",
   "description": "Neutrino Lua plugin for channel logo updates",
-  "license": "BSD-2-Clause",
+  "license": "BSD-2-Clause-Views",
   "runtime-deps": [
     "neutrino-core",
     "lua >= 5.2",
