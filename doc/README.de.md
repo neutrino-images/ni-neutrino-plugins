@@ -135,8 +135,9 @@ Voreinstellung **Virtual Zap** blenden sie die Infobar ein.
 
 Die Liste zum Springen bietet 1, 5, 10 oder 25 Minuten zurück, den
 ältesten Punkt, den der Stream vorhält, 1, 5, 10 oder 25 Minuten vor und
-`0` für die Live-Position. Der Titel des Players zeigt, wie viele
-Minuten Replay zurückliegt und wie viele Minuten der Stream vorhält.
+`0` für die Live-Position, die Replay mit einer Minute Abstand spielt.
+Der Titel des Players zeigt, wie viele Minuten Replay zurückliegt und
+wie viele Minuten der Stream vorhält.
 
 Das Plugin zeigt seine Texte nur auf Deutsch.
 
@@ -199,9 +200,11 @@ demselben Zweck zu unterscheiden ist. Die Zeile „Version“ im Kopf des
 Plugins ist die eigene Zählung des Autors und bleibt, wie sie kommt.
 
 Das Plugin lädt die Beschreibung des Streams nach `/tmp/output.mpd`,
-setzt den Beginn seiner Periode um die gewünschte Zahl von Minuten
-zurück und übergibt diese Datei dem Player. Es entfernt die Datei, wenn
-es endet.
+verschiebt die darin genannte Startzeit (`availabilityStartTime`) um
+die gewünschte Zahl von Minuten nach hinten und übergibt diese Datei
+dem Player. Ein Player zählt die Teile eines Livestreams von dieser
+Zeit an, er beginnt also so viele Minuten vor der Live-Position. Das
+Plugin entfernt die Datei, wenn es endet.
 
 Das Makefile installiert das Plugin in einen Verzeichnisbaum, so wie ein
 Paketbau ihn braucht:
@@ -244,9 +247,11 @@ License: WTFPLv2
 
 Das heutige Plugin ist eine Neufassung von jokel aus dem Jahr 2024 mit
 Änderungen von BPanther und anderen. Die Neufassung hat den Kopf der
-Datei ersetzt, und seitdem nennt die Datei weder ein Copyright noch
-eine Lizenz. Einige Zeilen der ersten Fassung stehen noch darin,
-deshalb bleiben ihre Copyright-Zeilen hier erhalten.
+Datei ersetzt, und seitdem nennt die Datei keine Lizenz und kein
+Copyright ihrer Autoren. Einige Zeilen der ersten Fassung stehen noch
+darin, deshalb bleiben ihre Copyright-Zeilen hier erhalten. Die eine
+Copyright-Zeile, die heute im Kopf steht, gilt den Änderungen aus
+diesem Repository.
 
 Das Plugin ist aus der Plugin-Sammlung eines kompatiblen Forks
 übernommen; die Commits nennen ihre Quelle in der Commit-Message

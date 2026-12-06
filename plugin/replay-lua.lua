@@ -5,6 +5,8 @@
 
 	Changed by BPanther - 30/Apr/2024
 	Changed by jokel - 16/Apr/2026
+
+	Copyright (C) 2026 Tuxbox-Project (start time shift)
 ]]
 
 local sender_mpd = {
@@ -170,6 +172,27 @@ local function adjustBuffer(max_buffer)
 	return max_buffer
 end
 
+-- Seconds since 1970-01-01 for a UTC date and time.
+local function utc_seconds(Y, M, D, h, m, s)
+	if M <= 2 then
+		Y = Y - 1
+		M = M + 12
+	end
+	local days = 365 * Y + math.floor(Y / 4) - math.floor(Y / 100) + math.floor(Y / 400)
+		+ math.floor((153 * (M - 3) + 2) / 5) + D - 719469
+	return ((days * 24 + h) * 60 + m) * 60 + s
+end
+
+-- The description with its availabilityStartTime moved later by the given
+-- number of minutes. A player counts the segments of a live stream from
+-- that time, so it starts that many minutes before the live position.
+local function shift_start(mpd, minutes)
+	local Y, M, D, h, m, s = mpd:match('availabilityStartTime="(%d+)%-(%d+)%-(%d+)T(%d+):(%d+):(%d+)')
+	if not Y then return mpd end
+	local t = utc_seconds(tonumber(Y), tonumber(M), tonumber(D), tonumber(h), tonumber(m), tonumber(s)) + minutes * 60
+	return (mpd:gsub('(availabilityStartTime=")%d+%-%d+%-%d+T%d+:%d+:%d+', '%1' .. os.date("!%Y-%m-%dT%H:%M:%S", t), 1))
+end
+
 --------------------------------------- Replay ---------------------------------------
 
 get_channelinfo()
@@ -220,10 +243,7 @@ if mpd_url then
 				trim = trim - math.abs(div)
 			end
 			trim = math.max(1, math.min(trim, max_buffer-1)) -- Livestream Begrenzung
-			if string.find(mpdlines[4],"<Period") then
-				--print("Period gefunden")
-				output = string.gsub(output,mpdlines[4], '  <Period start="PT' .. trim .. 'M" id="1">')
-			end
+			output = shift_start(output, trim)
 			putdata(output, outputfile)
 			key_press = replay(sender .. "      <<  " .. trim .. " / " .. max_buffer .. " min.", umlaute(channelinfo[2]), umlaute(channelinfo[4]), fzeit)
 			if key_press == 2 then

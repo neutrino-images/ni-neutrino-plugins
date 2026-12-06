@@ -132,8 +132,9 @@ infobar.
 
 The list for jumping offers 1, 5, 10 or 25 minutes back, the oldest
 point the stream holds, 1, 5, 10 or 25 minutes forward, and `0` for the
-live position. The title of the player shows how many minutes Replay is
-behind and how many minutes the stream holds.
+live position, which Replay plays one minute behind. The title of the
+player shows how many minutes Replay is behind and how many minutes the
+stream holds.
 
 The plugin shows its texts in German only.
 
@@ -194,8 +195,11 @@ the Python plugin with the same purpose. The line "Version" in the head
 of the plugin is the author's own count and stays as it comes.
 
 The plugin loads the description of the stream to `/tmp/output.mpd`,
-moves the start of its period back by the wanted number of minutes and
-hands that file to the player. It removes the file when it ends.
+moves the start time named in it (`availabilityStartTime`) later by the
+wanted number of minutes and hands that file to the player. A player
+counts the parts of a live stream from that time, so it begins that
+many minutes before the live position. The plugin removes the file when
+it ends.
 
 The Makefile installs the plugin into a directory tree, the way a
 package build needs it:
@@ -237,9 +241,10 @@ License: WTFPLv2
 
 Today's plugin is a rewrite by jokel from 2024 with changes by BPanther
 and others. The rewrite replaced the head of the file, and since then
-the file names neither a copyright nor a license. A few lines of the
-first version are still part of it, so its copyright lines are kept
-here.
+the file names no license and no copyright of its authors. A few lines
+of the first version are still part of it, so its copyright lines are
+kept here. The one copyright line in the head today covers the changes
+made in this repository.
 
 The plugin was taken over from the plugin collection of a compatible
 fork; the commits name their source in their messages (`Origin commit
