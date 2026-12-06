@@ -1,6 +1,7 @@
 --[[
-	Heizölpreise Plugin lua v0.6
+	Heizölpreise Plugin lua v0.7
 	Copyright (C) 2018-2022,  Jacek Jendrzej 'satbaby'
+	Copyright (C) 2026 Tuxbox-Project (rework for the new price page)
 
 	License: GPL
 
@@ -103,52 +104,44 @@ function getdata(Url,outputfile)
 	end
 end
 
-function make_tab(tab,data,patern,count)
-	local k = 0
-	for td in data:gmatch("<" .. patern ..".->(.-</" .. patern ..">)") do
-		local aa= td:match('<div class="row">(.-)</div>%c+</' .. patern ..'>')
-		if aa then
-			for div in aa:gmatch("<div.->(.-)</div>") do
-				local charturl = div:match'<a href="(.-)">'
-				if charturl or (patern == "th" and count == 0) then 
-					count = count + 1
-					tab[count]={}
-					k = 0
-					if charturl then
-						tab[count][k] = charturl
-						k = k + 1
-					end
-				end
-				local icon = div:match('<span class="icon%-(%w+)')
-				if icon then tab[count].icon = icon end 
-				div=div:gsub('<.->', "")
-				div=div:gsub('%c+', "")
-				div=div:gsub("&#150;","-")
-				if div ~= nil and div and #div > 0 then 
-					tab[count][k] = div
-					k = k + 1
-				end
-			end
-		end
-	end
+-- Text of a table cell: tags removed, white space collapsed.
+function celltext(cell)
+	cell = cell:gsub('<.->', "")
+	cell = cell:gsub("&#150;", "-")
+	cell = cell:gsub("&nbsp;", " ")
+	cell = cell:gsub('%s+', " ")
+	cell = cell:gsub("^ ", "")
+	cell = cell:gsub(" $", "")
+	return cell
 end
 
+-- Reads the price table of the page: the column titles into top, one row
+-- per region into hop ([0] address of its page, [1] name, [2] and [3]
+-- prices, [4] difference). Returns false when the page has no such table.
 function gethtml(hosturl)
-	local url = hosturl .. '/heizoelpreis-tendenz.htm'
-	local data = getdata(url)
-	if data then
-		local title = data:match("<title>(.-)</title>")
-		local stand = data:match("Stand: (.- %d+:%d+ Uhr)<br>")
-		local tabdata = data:match("<thead>(.-)</thead>")
-		make_tab(top,tabdata,"th",0)
-
-		tabdata = data:match("</thead>%c+<tbody>(.-)</tbody>")
-		for tr in tabdata:gmatch("<tr>(.-)</tr>") do
-			make_tab(hop,tr,"td",#hop)
-		end
-		top.title = title:match("(.-),")
-		top.title = top.title .. " " .. stand
+	local data = getdata(hosturl .. '/heizoelpreise.htm')
+	if data == nil then return false end
+	local thead = data:match("<thead>(.-)</thead>")
+	local tbody = data:match("</thead>%s*<tbody>(.-)</tbody>")
+	if thead == nil or tbody == nil then return false end
+	for th in thead:gmatch("<th[^>]*>(.-)</th>") do
+		top[#top + 1] = celltext(th)
 	end
+	for tr in tbody:gmatch("<tr[^>]*>(.-)</tr>") do
+		local row = {}
+		row[0] = tr:match('<a href="(.-)"')
+		for td in tr:gmatch("<td[^>]*>(.-)</td>") do
+			row[#row + 1] = celltext(td)
+		end
+		if row[0] and #row >= 4 then
+			hop[#hop + 1] = row
+		end
+	end
+	if #top < 4 or #hop == 0 then return false end
+	top.title = "Heizölpreise"
+	local stand = data:match("Stand: (%d+%.%d+%.%d+, %d+:%d+ Uhr)")
+	if stand then top.title = top.title .. ", Stand " .. stand end
+	return true
 end
 
 function paintFrame(x, y, w, h, c)
@@ -176,32 +169,49 @@ function getMaxScreenHeight()
 	return max_h
 end
 
+-- True when the file begins like a PNG, JPEG or GIF picture.
+function isPicture(file)
+	local f = io.open(file, "rb")
+	if f == nil then return false end
+	local head = f:read(4) or ""
+	f:close()
+	return head == "\137PNG" or head:sub(1, 3) == "\255\216\255" or head:sub(1, 3) == "GIF"
+end
+
 function picView(hosturl,url,titletxt)
 	local fpic = "/tmp/chart.png"
 	local data = getdata(hosturl .. "/" .. url)
+	local ww = nil
 	if data then
-		local urlPic = data:match('<noscript><div><img class="img%-fluid" src="(.-)"')
-		if urlPic == nil then return end
-		local ok = getdata(hosturl .. urlPic,fpic)
-		local ww = nil
-		if ok then
-			local picW,picH = n:GetSize(fpic)
-			ww = cwindow.new{x=0, y=0, dx=picW+20, dy=picH+20, title=titletxt, icon="info"}
-			cpicture.new{parent=ww, x=10, y=0, dx=picW, dy=picH, image=fpic}
-			ww:setCenterPos{3}
-			ww:paint()
+		-- The page names several pictures. The price chart is the one
+		-- that is no map, and a picture the page names need not exist.
+		for urlPic in data:gmatch('<img class="img%-fluid" src="(/FE_CHARTS/pngs/[^"]-)"') do
+			if not urlPic:find("map_chart", 1, true) and getdata(hosturl .. urlPic,fpic) and isPicture(fpic) then
+				local picW,picH = n:GetSize(fpic)
+				ww = cwindow.new{x=0, y=0, dx=picW+20, dy=picH+20, title=titletxt, icon="info"}
+				cpicture.new{parent=ww, x=10, y=0, dx=picW, dy=picH, image=fpic}
+				ww:setCenterPos{3}
+				ww:paint()
+				break
+			end
 		end
-		if ww then
-			local msg, data = nil,nil
-			local ok = 0
-			repeat
-				msg, data = n:GetInput(500)
-				if msg == RC.ok then
-					ok = ok + 1
-				end
-			until msg == RC.home or msg == RC.setup or (RC.ok and ok == 1)
-			ww:hide()
+	end
+	if ww then
+		local msg, data = nil,nil
+		local ok = 0
+		repeat
+			msg, data = n:GetInput(500)
+			if msg == RC.ok then
+				ok = ok + 1
+			end
+		until msg == RC.home or msg == RC.setup or (RC.ok and ok == 1)
+		ww:hide()
+	else
+		local text = "Für diese Region gibt es kein Verlaufsbild."
+		if not data then
+			text = "Die Seite der Region konnte nicht gelesen werden."
 		end
+		messagebox.exec{title=titletxt, text=text, icon="info", timeout=5, buttons={"ok"}}
 	end
 	os.remove(fpic)
 end
@@ -217,8 +227,12 @@ function start(deat)
 	else
 		flag = decodeImage("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAMCAIAAADtbgqsAAAAL0lEQVQokWNgGJKAkYkSzRsp0fyIAs0svyjRzKFJvmbG/2cosJmBguCmJKYo0wwAOIMEotbwjZsAAAAASUVORK5CYII=")
 	end
-	gethtml(hosturl)
-	conf.selectMax = #hop 
+	if not gethtml(hosturl) then
+		os.remove(flag)
+		messagebox.exec{title="Heizölpreise", text="Die Preise konnten nicht gelesen werden.", icon="error", timeout=10, buttons={"ok"}}
+		return
+	end
+	conf.selectMax = #hop
 	local vSpace = n:FontHeight(FontMenu)
 	local vS = math.floor((vSpace/7))
 	vSpace = vSpace + math.floor(vSpace/10)+vS
@@ -238,17 +252,16 @@ function start(deat)
 	local row = n:getRenderWidth(FontMenu,hop[1][2])
 	row = math.floor(row+(row/2))
 	local sw = getMaxScreenWidth()
-	local _dx = (xStart*2)+textMax+(row*5)  --w
+	local _dx = (xStart*2)+textMax+(row*4)  --w
 	if _dx > sw then _dx = sw end
 	local x = math.floor((sw-_dx)/2) + SCREEN.OFF_X
 	local land = "Deutschland"
 	if deat == "de" then land = "Österreich" end
 	local w = cwindow.new{x=x, y=y, dx=_dx, dy=_dy, title=top.title, icon=flag, btnRed="Heizölpreise für " .. land}
-	local ct = ctext.new {parent=w, x=xStart,  y=yStart  , dx=_dx, dy=vSpace-vSHalf, text=top[1][0] , font_text=FontMenu}
-	ctext.new{parent=w, x=xStart+textMax+ row, y=yStart  , dx=_dx, dy=vSpace-vSHalf, text=top[1][2] , font_text=FontMenu}
-	ctext.new{parent=w, x=xStart+textMax+(row*2), y=yStart  , dx=_dx, dy=vSpace-vSHalf, text=top[1][3] , font_text=FontMenu}
-	ctext.new{parent=w, x=xStart+textMax+(row*3), y=yStart  , dx=_dx, dy=vSpace-vSHalf, text=top[1][4] , font_text=FontMenu}
-	ctext.new{parent=w, x=xStart+textMax+(row*4), y=yStart  , dx=_dx, dy=vSpace-vSHalf, text=top[1][5] , font_text=FontMenu}
+	local ct = ctext.new {parent=w, x=xStart,  y=yStart  , dx=_dx, dy=vSpace-vSHalf, text=top[1] , font_text=FontMenu}
+	ctext.new{parent=w, x=xStart+textMax+ row, y=yStart  , dx=_dx, dy=vSpace-vSHalf, text=top[2] , font_text=FontMenu}
+	ctext.new{parent=w, x=xStart+textMax+(row*2), y=yStart  , dx=_dx, dy=vSpace-vSHalf, text=top[3] , font_text=FontMenu}
+	ctext.new{parent=w, x=xStart+textMax+(row*3), y=yStart  , dx=_dx, dy=vSpace-vSHalf, text=top[4] , font_text=FontMenu}
 	yStart = yStart + vSHalf
 	local lineH = 0
 	for k, v in pairs(hop) do
@@ -256,23 +269,14 @@ function start(deat)
 		ctext.new{parent=w, x=xStart, y=yStart+lineH  , dx=_dx, dy=vSpace-vSHalf, text=v[1], font_text=FontMenu}
 		ctext.new{parent=w, x=xStart+textMax+row, y=yStart+lineH  , dx=_dx, dy=vSpace-vSHalf, text=v[2], font_text=FontMenu}
 		ctext.new{parent=w, x=xStart+textMax+(row*2), y=yStart+lineH  , dx=_dx, dy=vSpace-vSHalf, text=v[3], font_text=FontMenu}
-		local pm = nil
-		local diff = nil
-		if not v[4] then
-			pm = " "
-			diff = " "
-		else
-			pm = v[4]:match("([%+%-])")
-			diff = v[4]:match("(%d+%,%d+)")
-		end
+		-- The difference reads "+ 0,22 €", "- 0,03 €" or "0,00 €".
+		local pm = v[4]:match("^([%+%-])") or " "
+		local diff = v[4]:match("(%d+,%d+.*)$") or v[4]
 		local coltext = COL.WHITE 
 		if pm == "-" then coltext = COL.GREEN
 		elseif pm == "+" then coltext = COL.RED end
 		ctext.new{parent=w, x=xStart+textMax+(row*3), y=yStart+lineH  , dx=_dx, dy=vSpace-vSHalf, text=pm, font_text=FontMenu,color_text=coltext}
 		ctext.new{parent=w, x=xStart+textMax+(row*3)+minusW, y=yStart+lineH  , dx=_dx, dy=vSpace-vSHalf, text=diff, font_text=FontMenu,color_text=coltext}
-		local trend = ""
-		if v.icon then trend=v.icon  end 
-		cpicture.new{parent=w, x=xStart+textMax+(row*4), y=yStart+lineH+4 , dx=0, dy=0, image=trend}
 	end
 	w:paint()
 	conf.select = 1
