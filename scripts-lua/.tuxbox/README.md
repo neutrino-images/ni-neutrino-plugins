@@ -22,6 +22,7 @@ does, to copy one to a box by hand, or to change one.
 3. [Report a problem](#report-a-problem)
 4. [Change a plugin](#change-a-plugin)
 5. [For maintainers](#for-maintainers)
+6. [License](#license)
 
 ## What is in here
 
@@ -408,3 +409,46 @@ Keep this order, because each step relies on the one before it:
 A recipe that still reads `plugins/<name>` from this repository finds
 nothing once the directory is a submodule. Step 2 therefore comes before
 step 3.
+
+## License
+
+This repository has no single license. Which one applies to a file is
+decided in this order:
+
+1. The notice at the head of the file.
+2. Without one, the notice in the main script of the plugin or module
+   the file belongs to. This covers the add-ons in
+   `plugins/rss/rss_addon`, `LocalTVEpg.lua`, the language files of
+   `zdfhbbtv` and the files of the `feedparser` module in `share/`.
+3. Without either, the GNU General Public License, version 2, in
+   `LICENSE`. This covers the files in `plugins/webtv` and four of the
+   scripts in `xupnpd/`: `xupnpd_18plus.lua`, `xupnpd_cczwei.lua`,
+   `xupnpd_vimeo.lua` and `xupnpd_youtube.lua`.
+
+The notices name these licenses:
+
+| License | Where |
+|---|---|
+| GNU General Public License, version 2 or later | `2webTVxml`, `LocalTV`, `ard_mediathek`, `heizoelpreise`, `mtv`, `rcu_switcher`, `rss`; `n_gui.lua` and `n_helpers.lua` in `share/` |
+| GNU General Public License, version 2 | `xupnpd_neutrino.lua` |
+| Two-clause BSD license with a closing sentence on views and conclusions | `browser`, `stb_backup`, `stb_flash`, `stb_local-flash`, `stb_log`, `stb_move`, `stb_plugins`, `stb_restore`, `stb_shell` |
+| MIT license | `netzkino`; `feedparser/url.lua` in `share/` |
+| WTFPL, version 2 | `favorites2bin`, `zdfhbbtv` |
+| BSD license, as `feedparser/XMLElement.lua` names it | the `feedparser` module in `share/` |
+| Creative Commons Attribution 3.0 | `json.lua` in `share/` |
+
+A linked plugin has its license in its own repository.
+
+Rule 3 is our conclusion, not a statement by the authors of those
+files. We draw it from what this repository shows:
+
+- Five of the nine scripts were mostly written by an author whose
+  plugins here are under the GPL, version 2 or later.
+- The scripts in `xupnpd/` extend xupnpd, a program under the GPL,
+  version 2. `xupnpd_neutrino.lua` next to them names that license.
+- It is the cautious reading. The GPL, version 2, passes on no more
+  rights than any license that the authors of these files name
+  elsewhere in this repository.
+
+If you wrote one of these files and see it differently, please open an
+issue: https://github.com/tuxbox-neutrino/plugin-scripts-lua/issues
