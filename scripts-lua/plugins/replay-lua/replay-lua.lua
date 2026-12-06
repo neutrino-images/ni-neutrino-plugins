@@ -6,7 +6,7 @@
 	Changed by BPanther - 30/Apr/2024
 	Changed by jokel - 16/Apr/2026
 
-	Copyright (C) 2026 Tuxbox-Project (start time shift)
+	Copyright (C) 2026 Tuxbox-Project (start time shift, jump list answer)
 ]]
 
 local sender_mpd = {
@@ -145,6 +145,16 @@ local function parse_time_shift(value)
 	return tonumber(hours) * 60 + tonumber(minutes) + tonumber(seconds) / 60
 end
 
+-- The entry picked in the selection list: the last line of its output,
+-- when that line is a number. The tool may print other lines before it.
+local function picked(answer)
+	local last = ""
+	for line in answer:gmatch("[^\r\n]+") do
+		last = line
+	end
+	return last:match("^%s*([%+%-]?%d+)%s*$") or ""
+end
+
 local function quit_replay()
 	pop("rm " .. outputfile)
 	collectgarbage()
@@ -249,9 +259,9 @@ if mpd_url then
 			if key_press == 2 then
 				break -- Taste Down
 			elseif key_press == 3 then
-				div = pop('msgbox size=22 title="Replay    << "'.. trim ..'" / "'.. max_buffer..'" min." ' ..
+				div = picked(pop('msgbox size=22 title="Replay    << "'.. trim ..'" / "'.. max_buffer..'" min." ' ..
 				'select="'.. "-" .. max_buffer ..',-25,-10,-5,-1,0,+1,+5,+10,+25" ' ..
-				'default=5 cyclic=0 order=10 msg="~G ~c zurück~t~t 0 = Livestream~t~t vorwärts" refresh=1 echo=1')
+				'default=5 cyclic=0 order=10 msg="~G ~c zurück~t~t 0 = Livestream~t~t vorwärts" refresh=1 echo=1'))
 				if div == "" then
 					div = 0
 					--trim = zeit
