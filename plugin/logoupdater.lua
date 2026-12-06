@@ -50,8 +50,8 @@ osd_resolution = neutrino_conf:getInt32("osd_resolution", 1)
 -- Plugin version (calendar year.month.patch); the patch is bumped by CI
 -- from the v{year}.{month} anchor tag. tagit rewrites the three numbers.
 local ver_major = 2026
-local ver_minor = 7
-local ver_micro = 2
+local ver_minor = 12
+local ver_micro = 0
 local version = ver_major .. "." .. ver_minor .. "." .. ver_micro
 
 caption = "Logo Updater " .. version
