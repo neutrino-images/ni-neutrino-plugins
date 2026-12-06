@@ -13,3 +13,12 @@
 [submodule "plugins/settingsupdater"]
 	path = plugins/settingsupdater
 	url = ../plugin-lua-settingsupdater.git
+[submodule "plugins/clevertanken"]
+	path = plugins/clevertanken
+	url = ../plugin-lua-clevertanken.git
+[submodule "plugins/freeze"]
+	path = plugins/freeze
+	url = ../plugin-lua-freeze.git
+[submodule "plugins/replay"]
+	path = plugins/replay
+	url = ../plugin-lua-replay.git

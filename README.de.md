@@ -42,13 +42,16 @@ kopieren oder um eines zu ändern.
 | `LocalTV` | LocalTV | Erzeugt eine WebTV-Liste aus den Bouquets (Sendergruppen) einer anderen Neutrino-Box in deinem Netz, damit diese Box deren Sender zeigen kann | `local-tv` |
 | `ard_mediathek` | ARD Mediathek | Zeigt die Mediathek der ARD | `ard-mediathek` |
 | `browser` | Browser | Startet den Webbrowser der Box oder eine seiner Web-Apps; nur für Images, die diesen Browser enthalten | `browser` |
+| [`clevertanken`](https://github.com/tuxbox-neutrino/plugin-lua-clevertanken) | Clever Tanken | Zeigt die aktuellen Kraftstoffpreise der Tankstellen rund um einen Ort in Deutschland | `clevertanken` |
 | `favorites2bin` | Favoriten sichern | Packt das Favoriten-Bouquet in ein `.bin`-Paket, eine Datei, die Neutrinos Software-Aktualisierung aus einem lokalen Verzeichnis installieren kann; die Image-Bauten installieren dieses Plugin nur auf Coolstream-Boxen | `favorites-to-bin` |
+| [`freeze`](https://github.com/tuxbox-neutrino/plugin-lua-freeze) | Bild einfrieren | Friert das Bild auf dem Bildschirm als Standbild ein, bis du es beendest | `freeze` |
 | `heizoelpreise` | Heizölpreise | Zeigt Heizölpreise | `heizoelpreise` |
 | [`logoupdater`](https://github.com/tuxbox-neutrino/plugin-lua-logoupdater) | Logo Updater | Lädt Senderlogos herunter und installiert sie | `logoupdater` |
 | `mtv` | MTV | Spielt Musikvideos von MTV.de | `mtv` |
 | `netzkino` | Netzkino HD | Spielt die kostenlosen Filme von Netzkino | `netzkino` |
 | [`neutrino-mediathek`](https://github.com/tuxbox-neutrino/plugin-lua-neutrino-mediathek) | Neutrino Mediathek | Durchsucht und spielt Mediathek-Inhalte über den Mediathek-Dienst des Projekts | `mediathek` |
 | `rcu_switcher` | Fernbedienung wechseln | Legt fest, auf welches Fernbedienungsmodell die Box hört | `rcu-switcher` |
+| [`replay`](https://github.com/tuxbox-neutrino/plugin-lua-replay) | Replay | Spielt die Sendung des laufenden Senders noch einmal von Anfang an, aus dem Internet-Stream des Senders | `replay` |
 | `rss` | RSS | Liest Nachrichten-Feeds (RSS) | `rss` |
 | [`settingsupdater`](https://github.com/tuxbox-neutrino/plugin-lua-settingsupdater) | Settings Updater | Lädt fertige Senderlisten herunter und installiert sie | `settingsupdater` |
 | `stb_backup` | Image sichern | Sichert ein installiertes Image | `stb-backup` |
