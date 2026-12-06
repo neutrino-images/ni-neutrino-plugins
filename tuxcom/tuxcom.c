@@ -634,14 +634,6 @@ int main()
 	//get params
 	kb = fb = rc = sx = ex = sy = ey = -1;
 
-	read_neutrino_osd_conf(&ex,&sx,&ey, &sy);
-	if (ex == -1 || sx == -1 || ey == -1 || sy == -1) {
-		sx = 40;
-		ex = var_screeninfo.xres - 40;
-		sy = 40;
-		ey = var_screeninfo.yres - 40;
-	}
-
 	/* open Framebuffer */
 	fb=open(FB_DEVICE, O_RDWR);
 	if (fb < 0)
@@ -678,6 +670,16 @@ int main()
 		return 2;
 	}
 
+	/* the screen area of the Neutrino settings; without them the whole
+	   screen less a margin */
+	read_neutrino_osd_conf(&ex,&sx,&ey, &sy);
+	if (ex == -1 || sx == -1 || ey == -1 || sy == -1) {
+		sx = 40;
+		ex = var_screeninfo.xres - 40;
+		sy = 40;
+		ey = var_screeninfo.yres - 40;
+	}
+
 	if(!(lfb = (uint32_t*)mmap(0, fix_screeninfo.smem_len, PROT_READ | PROT_WRITE, MAP_SHARED, fb, 0)))
 	{
 		printf("TuxCom <mapping of Framebuffer failed>\n");
@@ -690,6 +692,17 @@ int main()
 		var_screeninfo.yres = yyRes = 1080;
 	}
 #endif
+
+	/* drawing does not clip: an area that does not lie within the
+	   screen buffer becomes the whole screen less a margin */
+	if (sx < 0 || sy < 0 || ex <= sx || ey <= sy ||
+	    ex >= stride || ey >= (int)var_screeninfo.yres) {
+		sx = 40;
+		ex = var_screeninfo.xres - 40;
+		sy = 40;
+		ey = var_screeninfo.yres - 40;
+	}
+
 	FONTHEIGHT_VERY_SMALL = _FONTHEIGHT_VERY_SMALL * var_screeninfo.yres / yyRes;
 	FONTHEIGHT_SMALL = _FONTHEIGHT_SMALL * var_screeninfo.yres / yyRes;
 	FONTHEIGHT_BIG = _FONTHEIGHT_BIG * var_screeninfo.yres / yyRes;
