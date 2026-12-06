@@ -234,6 +234,18 @@ Die Images bauen das Paket mit dem Rezept `replay_git.bb` in
 Die erste Fassung von 2022 stammt von Jacek Jendrzej (satbaby) und Sven
 Hoefer (vanhofen) und wurde unter der WTFPL, Version 2, veröffentlicht.
 Das heutige Plugin ist eine Neufassung von jokel aus dem Jahr 2024 mit
-Änderungen von BPanther und anderen; seine Datei nennt keine eigene
-Lizenz, und dieses Repository hat keine Datei `LICENSE`. Das Rezept
-`replay_git.bb` gibt für das Paket GPL-2.0-only an.
+Änderungen von BPanther und anderen. Seine Datei nennt keine eigene
+Lizenz.
+
+Das Plugin ist aus der Plugin-Sammlung eines kompatiblen Forks
+übernommen; die Commits nennen ihre Quelle in der Commit-Message
+(`Origin commit data`). Diese Sammlung hat auf ihrer obersten Ebene
+eine Lizenzdatei, die GNU General Public License, Version 2, und nennt
+für dieses Plugin keine andere Lizenz. Wir gehen deshalb davon aus,
+dass diese Lizenz gilt: Dieses Repository gibt das Plugin unter
+GPL-2.0-only weiter, siehe `LICENSE`, und das Rezept `replay_git.bb`
+gibt das Paket ebenso an.
+
+Das ist unser Schluss, keine Aussage der Autoren: Die Sammlung sagt
+nicht für jedes Plugin, welche Lizenz gilt. Wenn du zu den Autoren
+gehörst und das anders siehst, eröffne bitte ein Issue.

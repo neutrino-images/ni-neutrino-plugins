@@ -227,6 +227,16 @@ The images build the package with the recipe `replay_git.bb` in
 The first version of 2022 is by Jacek Jendrzej (satbaby) and Sven
 Hoefer (vanhofen) and was published under the WTFPL, version 2. Today's
 plugin is a rewrite by jokel from 2024 with changes by BPanther and
-others; its file names no license of its own, and this repository has
-no `LICENSE` file. The recipe `replay_git.bb` declares the package as
-GPL-2.0-only.
+others. Its file names no license of its own.
+
+The plugin was taken over from the plugin collection of a compatible
+fork; the commits name their source in their messages (`Origin commit
+data`). That collection has one license file at its top level, the GNU
+General Public License, version 2, and names no other license for this
+plugin. We therefore take that license to apply: this repository
+distributes the plugin under GPL-2.0-only, see `LICENSE`, and the
+recipe `replay_git.bb` declares the package the same way.
+
+This is our conclusion, not a statement by the authors: the collection
+does not say for each plugin which license applies. If you are one of
+the authors and see it differently, please open an issue.
