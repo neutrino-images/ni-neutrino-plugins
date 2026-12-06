@@ -24,7 +24,7 @@ sysinfo_LDADD = \
 	@PNG_LIBS@
 
 install-exec-local:
-	install -d $(DESTDIR)/var/tuxbox/plugins
-	install -m 0644 $(srcdir)/sysinfo.cfg $(DESTDIR)/var/tuxbox/plugins
-	install -m 0644 $(srcdir)/sysinfo_hint.png $(DESTDIR)/var/tuxbox/plugins
-	install -m 0755 sysinfo $(DESTDIR)/var/tuxbox/plugins/sysinfo.so
+	install -d $(DESTDIR)$(PLUGINDIR)
+	install -m 0644 $(srcdir)/sysinfo.cfg $(DESTDIR)$(PLUGINDIR)
+	install -m 0644 $(srcdir)/sysinfo_hint.png $(DESTDIR)$(PLUGINDIR)
+	install -m 0755 sysinfo $(DESTDIR)$(PLUGINDIR)/sysinfo.so
