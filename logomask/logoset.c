@@ -56,6 +56,7 @@ extern int FSIZE_SMALL;
 
 static unsigned char NCF_FILE[] = CONFIGDIR "/neutrino.conf";
 static unsigned char CFG_FILE[] = CONFIGDIR "/logomask.conf";
+static char TMP_FILE[] = CONFIGDIR "/logomask.conf.tmp";
 static unsigned char AST_FILE[] = "/var/etc/init.d/S99logomask-auto";
 static unsigned char AST_TEXT[] = "#!/bin/sh\n(sleep 20; logomask) &\n";
 
@@ -980,7 +981,9 @@ int main (int argc, char **argv)
 		}
 		if(rc==KEY_OK && changed)
 		{
-			if((fh2=fopen("/tmp/logomask.conf","w"))!=NULL)
+			/* remove a leftover or a link under this name instead of writing through it */
+			remove(TMP_FILE);
+			if((fh2=fopen(TMP_FILE,"w"))!=NULL)
 			{
 				fh=fopen(CFG_FILE,"r");
 				while(fh && fgets(tstr, BUFSIZE, fh))
@@ -1020,9 +1023,18 @@ int main (int argc, char **argv)
 					}
 					fprintf(fh2,",\n");
 				}
-				fclose(fh2);
-				remove(CFG_FILE);
-				system("mv /tmp/logomask.conf /var/tuxbox/config/logomask.conf");
+				/* only a completely written file replaces the present masks */
+				int failed = ferror(fh2);
+				failed |= fclose(fh2);
+				if(failed || rename(TMP_FILE, (char *)CFG_FILE))
+				{
+					perror("logoset <save masks>");
+					remove(TMP_FILE);
+				}
+			}
+			else
+			{
+				perror("logoset <save masks>");
 			}
 		}		
 		free(lbb);
