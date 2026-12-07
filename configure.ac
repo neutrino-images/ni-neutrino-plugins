@@ -454,9 +454,9 @@ AC_ARG_ENABLE(apitest,
 AM_CONDITIONAL(ENABLE_APITEST, test "$enable_apitest" = "yes" -a "$have_python" = "yes")
 
 AC_ARG_ENABLE(replay-py,
-	AS_HELP_STRING([--enable-replay-py], [enable replay plugin (python) @<:@default=yes with python@:>@]),
+	AS_HELP_STRING([--enable-replay-py], [enable replay plugin (python) @<:@default=no@:>@]),
 	[enable_replay_py="$enableval"],
-	[enable_replay_py="$enable_all"])
+	[enable_replay_py="no"])
 AM_CONDITIONAL(ENABLE_REPLAY_PY, test "$enable_replay_py" = "yes" -a "$have_python" = "yes")
 
 # ----------------------------------------------------------------------------
