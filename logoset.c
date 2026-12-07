@@ -371,6 +371,7 @@ int main (int argc, char **argv)
 		if(astkind==AST_SYSTEMD && system("systemctl stop " AST_UNIT " >/dev/null 2>&1"))
 			printf("[logoset] could not stop " AST_UNIT "\n");
 
+		tstr[0]=0;
 		if((fh=popen("pzapit -gi","r"))!=NULL)
 		{
 			if(fgets(tstr, BUFSIZE, fh))
@@ -380,12 +381,13 @@ int main (int argc, char **argv)
 					*cpt1=0;
 			}
 			pclose(fh);
-			if(strlen(tstr))
+			/* zapit answers 0 when there is no current channel */
+			if(strlen(tstr) && strcmp(tstr,"0") && strlen(tstr)<sizeof(actchan))
 			{
 				strcpy(actchan,tstr);
 			}
 
-			if((fh=fopen(CFG_FILE,"r"))!=NULL)
+			if(strlen(actchan) && (fh=fopen(CFG_FILE,"r"))!=NULL)
 			{
 				found=0;
 				while(fgets(tstr, BUFSIZE, fh) && !found)
@@ -440,6 +442,13 @@ int main (int argc, char **argv)
 				}
 				fclose(fh);
 			}
+		}
+
+		/* the masks are stored under the channel id: without it there is nothing to edit */
+		if(!strlen(actchan))
+		{
+			printf("logoset <no channel id>\n");
+			goto done;
 		}
 
 		if(!nmsk)
@@ -1111,6 +1120,7 @@ int main (int argc, char **argv)
 				perror("logoset <save masks>");
 			}
 		}		
+done:
 		free(lbb);
 		munmap(lfb, fix_screeninfo.smem_len);
 
