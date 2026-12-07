@@ -240,6 +240,13 @@ int main (int argc, char **argv)
 		}
 
 		fb = open(FB_DEVICE, O_RDWR);
+		if (fb < 0)
+			fb = open(FB_DEVICE_FALLBACK, O_RDWR);
+
+		if (fb < 0) {
+			perror("logoset <open framebuffer>");
+			return -1;
+		}
 
 		if(ioctl(fb, FBIOGET_FSCREENINFO, &fix_screeninfo) == -1)
 		{
