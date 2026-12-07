@@ -643,7 +643,9 @@ int main (int argc, char **argv)
 	free(lbb);
 	munmap(lfb, fix_screeninfo.smem_len);
 	close(fb);
-	unlink(PID_FILE);
+	/* the PID file is the daemon's: logomask in the foreground has written none */
+	if(!foreground)
+		unlink(PID_FILE);
 	exit(0);
 }
 
