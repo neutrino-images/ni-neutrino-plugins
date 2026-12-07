@@ -180,6 +180,17 @@ static int run(const char *cmd)
 	return cmd_end();
 }
 
+/* 1 when logomask PID pid has ended. Waits for that as many tenths of a
+   second at most, and no longer than until a signal asks logoset to end. */
+static int logomask_gone(int pid, int tenths)
+{
+	int i;
+
+	for(i = 0; i < tenths && !quit_signal && logomask_pid(PID_FILE) == pid; i++)
+		usleep(100000);
+	return logomask_pid(PID_FILE) != pid;
+}
+
 /* 4:3 display mode to set again when the program ends, -1 for none */
 static int saved_vm43 = -1;
 
@@ -411,16 +422,19 @@ int main (int argc, char **argv)
 		if(quit_signal)
 			goto done;
 		if ((pid = logomask_pid(PID_FILE))) {
-			if (kill(pid, SIGTERM) == 0) {
-				/* logomask takes its masks off the screen when it ends: paint after that */
-				for (i = 0; i < 50 && !quit_signal && logomask_pid(PID_FILE) == pid; i++)
-					usleep(100000);
-				if (logomask_pid(PID_FILE) != pid)
-					printf("[logoset] logomask stopped\n");
-				else if (!quit_signal)
-					printf("[logoset] logomask PID %i has not ended yet\n", pid);
-			} else
-				printf("[logoset] could not stop logomask PID %i\n", pid);
+			/* logomask takes its masks off the screen when it ends: paint after that */
+			if (kill(pid, SIGTERM) == 0 && !logomask_gone(pid, 50) && !quit_signal) {
+				printf("[logoset] logomask PID %i does not end, killing it\n", pid);
+				kill(pid, SIGKILL);
+				logomask_gone(pid, 20);
+			}
+			/* two that paint spoil each other's picture */
+			if (logomask_pid(PID_FILE) == pid) {
+				if (!quit_signal)
+					printf("[logoset] could not stop logomask PID %i\n", pid);
+				goto done;
+			}
+			printf("[logoset] logomask stopped\n");
 		}
 
 		/* a unit that waits out its start delay has no PID file to go by */
