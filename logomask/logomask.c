@@ -526,7 +526,12 @@ int main (int argc, char **argv)
 						{
 							if(cchanged==1)
 							{
-								sleep((mchanged43)?3:mwait);
+								/* in steps: a signal that came in before the wait
+								   does not interrupt it */
+								for(i=(mchanged43)?3:mwait; i>0 && !quit; i--)
+									sleep(1);
+								if(quit)
+									continue;
 							}
 							cchanged=1;
 						}
