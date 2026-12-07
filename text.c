@@ -30,7 +30,7 @@ int RenderChar(FT_ULong currentchar, int sx, int sy, int ex, int color)
 {
 //	unsigned char pix[4]={oldcmap.red[col],oldcmap.green[col],oldcmap.blue[col],oldcmap.transp[col]};
 //	unsigned char pix[4]={0x80,0x80,0x80,0x80};
-	unsigned char pix[4]={bl[color],gn[color],rd[color],tr[color]};
+	unsigned char pix[4];
 	int row, pitch, bit, x = 0, y = 0;
 	FT_UInt glyphindex;
 	FT_Vector kerning;
@@ -70,6 +70,12 @@ int RenderChar(FT_ULong currentchar, int sx, int sy, int ex, int color)
 
 		if(color != -1) /* don't render char, return charwidth only */
 		{
+			/* only a color that is painted names an entry of the colour tables */
+			pix[0]=bl[color];
+			pix[1]=gn[color];
+			pix[2]=rd[color];
+			pix[3]=tr[color];
+
 			if(sx + sbit->xadvance >= ex) return -1; /* limit to maxwidth */
 
 			for(row = 0; row < sbit->height; row++)
