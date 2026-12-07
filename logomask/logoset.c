@@ -153,13 +153,29 @@ int read_pid (char *pidfile)
   return pid;
 }
 
+/* 4:3 display mode to set again when the program ends, -1 for none */
+static int saved_vm43 = -1;
+
+/* The masks are set up in 4:3 display mode 1; put back the mode found at the start. */
+static void restore_vm43(void)
+{
+	char cmd[32];
+
+	if(saved_vm43 >= 0)
+	{
+		snprintf(cmd, sizeof(cmd), "pzapit -vm43 %d", saved_vm43);
+		saved_vm43 = -1;
+		system(cmd);
+	}
+}
+
 /******************************************************************************
  * logoset Main
  ******************************************************************************/
 
 int main (int argc, char **argv)
 {
-	int i,j,found=0,m,mask=1,kmode=1,pmode=0, lc=-1, changed=0, todo=1, help=1, help_changed=0, move=0, autost,tv,pmode43,scr=1;
+	int i,j,found=0,m,mask=1,kmode=1,pmode=0, lc=-1, changed=0, todo=1, help=1, help_changed=0, move=0, autost,tv,pmode43=-1,scr=1;
 	unsigned char actchan[20]=""/*,channel[128]=""*/;
 	FILE *fh,*fh2;
 	char *cpt1,*cpt2;
@@ -220,14 +236,21 @@ int main (int argc, char **argv)
 					{
 						if(sscanf(tstr+strlen(tstr)-1,"%d",&pmode43)!=1)
 						{
-							pmode43=0;
+							pmode43=-1;
 						}
 					}
 				}
 				pclose(fh);
 			}
 			if(pmode43!=1)
+			{
+				if(pmode43>=0)
+				{
+					saved_vm43=pmode43;
+					atexit(restore_vm43);
+				}
 				system("pzapit -vm43 1");
+			}
 		}
 
 		int pid;
@@ -1039,6 +1062,7 @@ int main (int argc, char **argv)
 
 		close(fb);
 		CloseRC();
+		restore_vm43();
 		system("logomask");
 		return 0;
 }
