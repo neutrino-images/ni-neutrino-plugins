@@ -219,15 +219,55 @@ void yscal(int *yp, int *yw, int syp, int syw, double scal)
 	*yw=lyw;
 }
 
+/* The masks of the current channel: position and size for each 4:3 display
+   mode and aspect ratio, and which of the masks hold values. */
+static int xp[4][MAX_MASK][8],yp[4][MAX_MASK][8],xw[4][MAX_MASK][8],yw[4][MAX_MASK][8],valid[MAX_MASK],nmsk=0;
+/* the modes the masks on the screen are painted for; -1 says that none is on
+   the screen */
+static int omode=-1,omode43=1;
+
+/* Takes the masks off the screen, at the place where the last paint put them. */
+static void clear_masks(void)
+{
+	int m,i,j,xxp,xxw,yyp,yyw;
+	gpixel cmc;
+
+	if(omode<0)
+		return;
+	make_color(TRANSP, &cmc);
+	for(m=0; m<nmsk; m++)
+	{
+		xxw=xw[omode43][m][omode];
+		/* a mask that is switched off has a negative width and is not on the
+		   screen */
+		if(valid[m] && xxw>0)
+		{
+			xxp=xp[omode43][m][omode];
+			yyp=yp[omode43][m][omode];
+			yyw=yw[omode43][m][omode];
+			RenderBox(xxp, yyp, xxp+xxw, yyp+yyw, FILL, &cmc);
+			for(i=0;i<=yyw;i++)
+			{
+				j=(yyp+i)*fix_screeninfo.line_length+(xxp<<2);
+				if((j+(xxw<<2))<=fix_screeninfo.line_length*var_screeninfo.yres)
+				{
+					memcpy(lfb+j, lbb+j, xxw<<2);
+				}
+			}
+		}
+	}
+	omode=-1;
+}
+
 /******************************************************************************
  * logomask Main
  ******************************************************************************/
 
 int main (int argc, char **argv)
 {
-	int i,j,m,found,mask=0,test=0,pmode=0,lmode=0,pmode43=1,lmode43=1,mchanged=1,mchanged43=1,cchanged=2,mwait,tv,omode=-1,omode43=1,idok;
+	int i,j,m,found,mask=0,test=0,pmode=0,pmode43=1,mchanged=1,mchanged43=1,cchanged=2,mwait,tv,idok;
 	unsigned char lastchan[20]="", actchan[20]=""/*,channel[128]=""*/;
-	int xp[4][MAX_MASK][8],yp[4][MAX_MASK][8],xw[4][MAX_MASK][8],yw[4][MAX_MASK][8],valid[MAX_MASK],xxp,xxw,yyp,yyw,nmsk=0;
+	int xxp,xxw,yyp,yyw;
 	gpixel tp, cmc, mc[MAX_MASK];
 	double sc131=1.16666666667, sc132=1.193, sc23=1.33333333333;
 	FILE *fh, *f, *pidfp;
@@ -405,7 +445,6 @@ int main (int argc, char **argv)
 					TrimString(tstr);
 					if(strlen(tstr))
 					{
-						lmode=pmode;
 						if(sscanf(tstr+strlen(tstr)-1,"%d",&i)!=1)
 						{
 							pmode=0;
@@ -429,7 +468,6 @@ int main (int argc, char **argv)
 						TrimString(tstr);
 						if(strlen(tstr))
 						{
-							lmode43=pmode43;
 							if(sscanf(tstr+strlen(tstr)-1,"%d",&i)!=1)
 							{
 								pmode43=0;
@@ -478,34 +516,8 @@ int main (int argc, char **argv)
 						}
 						if(access("/tmp/.logomask_pause",0)!=-1)
 							continue;
-						if(mask)
-						{
-							for(m=0; m<nmsk; m++)
-							{
-								if(valid[m])
-								{
-									xxp=xp[lmode43][m][lmode];
-									xxw=xw[lmode43][m][lmode];
-									yyp=yp[lmode43][m][lmode];
-									yyw=yw[lmode43][m][lmode];
-									make_color(TRANSP, &cmc);
-									RenderBox(xxp, yyp, xxp+abs(xxw), yyp+yyw, FILL,&cmc);
-									/* a mask that is switched off has a negative width and is not on
-									   the screen: nothing to copy */
-									for(i=0;xxw>0 && i<=yyw;i++)
-									{
-										j=(yyp+i)*fix_screeninfo.line_length+(xxp<<2);
-										if((j+(xxw<<2))<=fix_screeninfo.line_length*var_screeninfo.yres)
-										{
-											memcpy(lfb+j, lbb+j, xxw<<2);
-										}
-									}
-								}
-							}
-						}
+						clear_masks();
 						mask=0;
-						/* no masks on the screen until they are painted again */
-						omode=-1;
 						
 					if((fh=fopen(CFG_FILE,"r"))!=NULL)
 					{
@@ -594,7 +606,9 @@ int main (int argc, char **argv)
 					printf("[logomask] aspectratio = %d, pmode43 = %d\n", pmode, pmode43);
 				if(access("/tmp/.logomask_pause",0)!=-1)
 					continue;
-				/* the modes of this paint; -1 says that no paint is on the screen */
+				/* painted for other modes, as after a pause in which the mode changed */
+				if(omode!=pmode || omode43!=pmode43)
+					clear_masks();
 				omode=pmode;
 				omode43=pmode43;
 				for(m=0; m<nmsk; m++)
@@ -626,27 +640,7 @@ int main (int argc, char **argv)
 		}
 	}
 
-	make_color(TRANSP, &cmc);
-	for(m=0; m<nmsk; m++)
-	{
-		if(valid[m])
-		{
-			xxp=xp[pmode43][m][pmode];
-			xxw=xw[pmode43][m][pmode];
-			yyp=yp[pmode43][m][pmode];
-			yyw=yw[pmode43][m][pmode];
-			RenderBox(xxp, yyp, xxp+abs(xxw), yyp+yyw, FILL, &cmc);
-			/* not for a mask that is switched off (negative width) */
-			for(i=0;xxw>0 && i<=yyw;i++)
-			{
-				j=(yyp+i)*fix_screeninfo.line_length+(xxp<<2);
-				if((j+(xxw<<2))<=fix_screeninfo.line_length*var_screeninfo.yres)
-				{
-					memcpy(lfb+j, lbb+j, xxw<<2);
-				}
-			}
-		}
-	}
+	clear_masks();
 
 	printf("[logomask] Received signal %d, quitting\n", (int)quit);
 	free(lbb);
