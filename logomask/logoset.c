@@ -180,7 +180,7 @@ int main (int argc, char **argv)
 	FILE *fh,*fh2;
 	char *cpt1,*cpt2;
 	gpixel mp, mc[MAX_MASK], tp;
-	int tsx=430, tsy=120, tdy=24, tsz=28, txw=500, tcol=LGREEN;
+	int tsx=430, tsy=120, tdy=24, tsz=28, txw=640, tcol=LGREEN;
 	int xp[MAX_MASK][8],yp[MAX_MASK][8],xw[MAX_MASK][8],yw[MAX_MASK][8],valid[MAX_MASK],cmc[MAX_MASK],xxp,xxw,yyp,yyw,nmsk=0,amsk=0;
 	double xs=1.0, ys=1.0;
 	time_t t1,t2;
@@ -942,7 +942,7 @@ int main (int argc, char **argv)
 				}
 				if(help)
 				{
-					RenderBox(tsx,tsy,tsx+abs(txw),tsy+21*tdy,FILL,make_color(TRANSP, &tp));
+					RenderBox(tsx,tsy,tsx+abs(txw),tsy+23*tdy,FILL,make_color(TRANSP, &tp));
 					if(nmsk)
 						RenderBox(xp[amsk][pmode], yp[amsk][pmode], xp[amsk][pmode]+abs(xw[amsk][pmode]), yp[amsk][pmode]+yw[amsk][pmode], GRID, make_color((xw[amsk][pmode]>0)?((kmode)?LBLUE:LYELLOW):LRED, &tp));
 					RenderString("Maskensteuerung", tsx, tsy+=tdy, txw, LEFT, tsz, tcol);
@@ -985,9 +985,18 @@ int main (int argc, char **argv)
 				{
 					if(help_changed)
 					{
-						RenderBox(tsx, tsy, tsx+abs(txw), tsy+21*tdy, FILL, make_color(TRANSP, &tp));
+						RenderBox(tsx, tsy, tsx+abs(txw), tsy+23*tdy, FILL, make_color(TRANSP, &tp));
+						for(m=0; m<MAX_MASK; m++)
+						{
+							if(valid[m])
+							{
+								tp.lpixel=mc[m].lpixel;
+								RenderBox(xp[m][pmode], yp[m][pmode], xp[m][pmode]+abs(xw[m][pmode]), yp[m][pmode]+yw[m][pmode], FILL, &tp);
+							}
+						}
+						/* the frame of the selected mask last, on top of a mask that overlaps it */
 						if(nmsk)
-							RenderBox(xp[amsk][pmode], yp[amsk][pmode], xp[amsk][pmode]+abs(xw[amsk][pmode]), yp[amsk][pmode]+yw[amsk][pmode], GRID, make_color((xw>0)?((kmode)?LBLUE:LYELLOW):LRED, &tp));
+							RenderBox(xp[amsk][pmode], yp[amsk][pmode], xp[amsk][pmode]+abs(xw[amsk][pmode]), yp[amsk][pmode]+yw[amsk][pmode], GRID, make_color((xw[amsk][pmode]>0)?((kmode)?LBLUE:LYELLOW):LRED, &tp));
 					}
 				}
 				help_changed=0;
