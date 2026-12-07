@@ -379,26 +379,48 @@ int main (int argc, char **argv)
 			}
 			/* output still in the buffers would be written by both processes */
 			fflush(NULL);
+			/* the daemon waits at this pipe for the go of its parent */
+			int gate[2];
+			char go = 0;
+			if (pipe(gate) == -1) {
+				perror("pipe");
+				return -1;
+			}
 			pid_t pid = fork();
 			switch (pid) {
 			case -1: /* can't fork */
 				perror("fork");
 				return -1;
 			case 0: /* child, process becomes a daemon */
+				close(gate[1]);
 				if (setsid() == -1) {
 					perror("setsid");
 					return -1;
 				}
 				own_group = 1;
 				chdir("/");
+				/* Without its PID file nothing finds the daemon to stop it: it starts
+				   work when the parent says that the file is written, and ends when
+				   the pipe closes without that. */
+				while ((i = read(gate[0], &go, 1)) == -1 && errno == EINTR)
+					;
+				close(gate[0]);
+				if (i != 1)
+					return -1;
 				break;
 			default: /* parent returns to calling process */
+				close(gate[0]);
 				f = fopen(PID_FILE, "w");
-				/* Without the file nothing finds the daemon to stop it. It has
-				   painted nothing yet and has nothing to clear away. */
+				/* returning without the go ends the daemon */
 				if (!f || fprintf(f, "%d\n", pid) < 0 || fclose(f)) {
 					perror("logomask <write PID file>");
-					kill(pid, SIGKILL);
+					return -1;
+				}
+				/* the go; a daemon that is gone must not end its parent by SIGPIPE */
+				signal(SIGPIPE, SIG_IGN);
+				if (write(gate[1], &go, 1) != 1) {
+					perror("logomask <start daemon>");
+					unlink(PID_FILE);
 					return -1;
 				}
 				return 0;
