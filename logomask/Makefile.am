@@ -6,7 +6,8 @@ bin_PROGRAMS = logomask
 
 logomask_SOURCES = \
 	logomask.c \
-	gfx.c
+	gfx.c \
+	util.c
 
 bin_SCRIPTS = \
 	logomask.sh
@@ -29,7 +30,8 @@ logoset_so_SOURCES = \
 	rc_device.c \
 	io.c \
 	text.c\
-	gfx.c
+	gfx.c \
+	util.c
 
 logoset_so_LDADD = \
 	@FREETYPE_LIBS@ \

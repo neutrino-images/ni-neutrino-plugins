@@ -3,6 +3,7 @@
  *
  * (C) 2009 by SnowHead
  * (C) 2018 by GetAway
+ * Copyright (C) 2026 Tuxbox-Project (fixes)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -38,6 +39,7 @@
 #include <fb_device.h>
 #include "logomask.h"
 #include "gfx.h"
+#include "util.h"
 
 extern int FSIZE_BIG;
 extern int FSIZE_MED;
@@ -251,13 +253,9 @@ int main (int argc, char **argv)
 		signal(SIGTERM, signal_handler);
 		signal(SIGUSR1, signal_handler);
 
-		f = fopen(PID_FILE, "r");
-		int existing_pid;
-		if (f != 0) {
-			fscanf(f, "%d", &existing_pid);
-			fprintf(stderr,
-				"Running instance with PID %d.\n"
-				"If not, delete %s.\n", existing_pid,  PID_FILE);
+		int existing_pid = logomask_pid(PID_FILE);
+		if (existing_pid) {
+			fprintf(stderr, "Running instance with PID %d.\n", existing_pid);
 			exit(EXIT_FAILURE);
 		}
 		if (!debug) {

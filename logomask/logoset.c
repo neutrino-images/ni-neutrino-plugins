@@ -34,6 +34,7 @@
 #include "io.h"
 #include "gfx.h"
 #include "text.h"
+#include "util.h"
 
 FT_Error 		error;
 FT_Library		library;
@@ -144,20 +145,6 @@ int rv=-1;
 		fclose(nfh);
 	}
 	return rv;
-}
-
-/* PID from the file; 0 without a file or without a number in it that names one process */
-int read_pid (char *pidfile)
-{
-  FILE *fd;
-  int pid = 0;
-
-  if (!(fd=fopen(pidfile,"r")))
-    return 0;
-  if (fscanf(fd,"%d", &pid) != 1 || pid <= 1)
-    pid = 0;
-  fclose(fd);
-  return pid;
 }
 
 /* 4:3 display mode to set again when the program ends, -1 for none */
@@ -282,7 +269,7 @@ int main (int argc, char **argv)
 		astkind=autostart_kind();
 
 		int pid;
-		if ((pid = read_pid(PID_FILE))) {
+		if ((pid = logomask_pid(PID_FILE))) {
 			if (kill(pid, SIGTERM) == 0)
 				printf("[logoset] logomask stopped\n");
 			else
