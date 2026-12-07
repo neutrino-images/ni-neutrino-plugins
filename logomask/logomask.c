@@ -74,26 +74,39 @@ char tstr[BUFSIZE];
 int xpos=0,ypos=0,sdat=0,big=0,secs=1;
 int wxh, wyh;
 gpixel lpix;
-int loop=1, debug=0;
+/* written by the signal handler, read by the main loop: the signal that ends
+   logomask, the debug switch, and whether logomask leads a process group */
+static volatile sig_atomic_t quit=0, debug=0, own_group=0;
 
+/* Notes the signal and passes it on to the commands that run; the main loop
+   does the rest. */
 void signal_handler(int signum)
 {
-	switch (signum) {
-	case SIGUSR1:
+	if (signum == SIGUSR1) {
 		debug = !debug;
-		printf("\ndebug = %d\n", debug);
-		break;
-	case SIGTERM:
-		printf("[logomask] Received signal %d, quitting\n", signum);
-		unlink(PID_FILE);
-		loop=0;
-		break;
-	default:
-		printf("[logomask] Received signal %d, quitting\n", signum);
-		unlink(PID_FILE);
-		exit(2);
-		break;
+		return;
 	}
+	if (!quit) {
+		quit = signum;
+		/* The group is logomask and the commands it runs: pass the signal on,
+		   so that a command the main loop waits for does not hold up the end. */
+		if (own_group)
+			kill(0, signum);
+	}
+}
+
+/* popen() for reading, but no new command once a signal asked for the end */
+static FILE *run_cmd(const char *cmd)
+{
+	FILE *fh;
+
+	if (quit)
+		return NULL;
+	fh = popen(cmd, "r");
+	/* a signal that came in before the command started has not reached it */
+	if (fh && quit && own_group)
+		kill(0, quit);
+	return fh;
 }
 
 void TrimString(char *strg)
@@ -336,6 +349,7 @@ int main (int argc, char **argv)
 					perror("setsid");
 					return -1;
 				}
+				own_group = 1;
 				chdir("/");
 				break;
 			default: /* parent returns to calling process */
@@ -355,15 +369,17 @@ int main (int argc, char **argv)
 		wxh=var_screeninfo.xres>>1;
 		wyh=var_screeninfo.yres>>1;
 
-		while(loop)
+		while(!quit)
 		{
 			sleep(1);
+			if(quit)
+				break;
 			mchanged=0;
 			i=0;
 			if (have_bb_wget)
-				fh=popen("wget -Y off -q -O - http://localhost/control/zapto?statussectionsd","r");
+				fh=run_cmd("wget -Y off -q -O - http://localhost/control/zapto?statussectionsd");
 			else
-				fh=popen("wget -q -o /dev/null -Y off -O - http://localhost/control/zapto?statussectionsd","r");
+				fh=run_cmd("wget -q -o /dev/null -Y off -O - http://localhost/control/zapto?statussectionsd");
 
 			if(fh!=NULL)
 			{
@@ -382,7 +398,7 @@ int main (int argc, char **argv)
 
 			if(i!=1)
 				continue;
-			if((fh=popen("pzapit -var","r"))!=NULL)
+			if((fh=run_cmd("pzapit -var"))!=NULL)
 			{
 				if(fgets(tstr,500,fh))
 				{
@@ -406,7 +422,7 @@ int main (int argc, char **argv)
 
 			if(tv>1)
 			{
-				if((fh=popen("pzapit -vm43","r"))!=NULL)
+				if((fh=run_cmd("pzapit -vm43"))!=NULL)
 				{
 					if(fgets(tstr,500,fh))
 					{
@@ -431,7 +447,7 @@ int main (int argc, char **argv)
 					printf("[logomask] get pmode43 = %d\n", pmode43);
 			}
 
-			if((fh=popen("pzapit -gi","r"))!=NULL)
+			if((fh=run_cmd("pzapit -gi"))!=NULL)
 			{
 				if(fgets(tstr, BUFSIZE, fh))
 				{
@@ -610,6 +626,7 @@ int main (int argc, char **argv)
 		}
 	}
 
+	printf("[logomask] Received signal %d, quitting\n", (int)quit);
 	free(lbb);
 	munmap(lfb, fix_screeninfo.smem_len);
 	close(fb);
