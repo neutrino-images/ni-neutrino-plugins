@@ -472,7 +472,8 @@ int main (int argc, char **argv)
 							cpt2=strstr(tstr,",MC");
 							if((cpt1=strchr(tstr,','))!=NULL)
 							{
-								while(cpt1)
+								/* a line can hold more masks than there is room for */
+								while(cpt1 && nmsk<MAX_MASK)
 								{
 									valid[nmsk]=0;
 									if(cpt2 && sscanf(cpt2+1,"MC%8X",&mp.lpixel)==1)
