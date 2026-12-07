@@ -268,14 +268,6 @@ int main (int argc, char **argv)
 
 		astkind=autostart_kind();
 
-		int pid;
-		if ((pid = logomask_pid(PID_FILE))) {
-			if (kill(pid, SIGTERM) == 0)
-				printf("[logoset] logomask stopped\n");
-			else
-				printf("[logoset] could not stop logomask PID %i\n", pid);
-		}
-
 		fb = open(FB_DEVICE, O_RDWR);
 		if (fb < 0)
 			fb = open(FB_DEVICE_FALLBACK, O_RDWR);
@@ -356,8 +348,23 @@ int main (int argc, char **argv)
 
 		memset(lbb, 0, fix_screeninfo.line_length*var_screeninfo.yres);
 
-		/* A unit that waits out its start delay has no PID file to go by. Stop the unit
-		   only here: an error in the checks above leaves a waiting start alone. */
+		/* Stop logomask and its unit only here: an error in the checks above leaves
+		   logomask running and a waiting start alone. */
+		int pid;
+		if ((pid = logomask_pid(PID_FILE))) {
+			if (kill(pid, SIGTERM) == 0) {
+				/* logomask takes its masks off the screen when it ends: paint after that */
+				for (i = 0; i < 50 && logomask_pid(PID_FILE) == pid; i++)
+					usleep(100000);
+				if (i < 50)
+					printf("[logoset] logomask stopped\n");
+				else
+					printf("[logoset] logomask PID %i has not ended yet\n", pid);
+			} else
+				printf("[logoset] could not stop logomask PID %i\n", pid);
+		}
+
+		/* a unit that waits out its start delay has no PID file to go by */
 		if(astkind==AST_SYSTEMD && system("systemctl stop " AST_UNIT " >/dev/null 2>&1"))
 			printf("[logoset] could not stop " AST_UNIT "\n");
 
