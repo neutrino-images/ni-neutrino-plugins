@@ -225,7 +225,7 @@ void yscal(int *yp, int *yw, int syp, int syw, double scal)
 
 int main (int argc, char **argv)
 {
-	int i,j,m,found,mask=0,test=0,pmode=0,lmode=0,pmode43=1,lmode43=1,mchanged=1,mchanged43=1,cchanged=2,mwait,tv;
+	int i,j,m,found,mask=0,test=0,pmode=0,lmode=0,pmode43=1,lmode43=1,mchanged=1,mchanged43=1,cchanged=2,mwait,tv,omode=-1,omode43=1,idok;
 	unsigned char lastchan[20]="", actchan[20]=""/*,channel[128]=""*/;
 	int xp[4][MAX_MASK][8],yp[4][MAX_MASK][8],xw[4][MAX_MASK][8],yw[4][MAX_MASK][8],valid[MAX_MASK],xxp,xxw,yyp,yyw,nmsk=0;
 	gpixel tp, cmc, mc[MAX_MASK];
@@ -447,6 +447,8 @@ int main (int argc, char **argv)
 					printf("[logomask] get pmode43 = %d\n", pmode43);
 			}
 
+			tstr[0]=0;
+			idok=0;
 			if((fh=run_cmd("pzapit -gi"))!=NULL)
 			{
 				if(fgets(tstr, BUFSIZE, fh))
@@ -456,8 +458,11 @@ int main (int argc, char **argv)
 						*cpt1=0;
 				}
 				pclose(fh);
-				if(strlen(tstr))
+				/* an answer that is empty or too long for a channel id says nothing
+				   about the channel: what is shown stays */
+				if(strlen(tstr) && strlen(tstr)<sizeof(actchan))
 				{
+					idok=1;
 					strcpy(actchan,tstr);
 					cchanged=(cchanged==2)?3:((mchanged43 || (strcmp(actchan,lastchan))?1:0));
 					if(mchanged || cchanged)
@@ -497,17 +502,20 @@ int main (int argc, char **argv)
 							}
 						}
 						mask=0;
+						/* no masks on the screen until they are painted again */
+						omode=-1;
 						
 					if((fh=fopen(CFG_FILE,"r"))!=NULL)
 					{
 						strcpy(lastchan,actchan);
 						found=0;
-						while(fgets(tstr, BUFSIZE, fh) && !found)
+						/* zapit answers 0 when there is no current channel: no masks then */
+						while(strcmp((char *)actchan,"0") && fgets(tstr, BUFSIZE, fh) && !found)
 						{
 							TrimString(tstr);
 							if(strlen(tstr))
 							{
-								if(strstr(tstr,actchan)!=NULL)
+								if(chan_line(tstr,(char *)actchan))
 								{
 									mask=1;
 									nmsk=0;
@@ -570,12 +578,23 @@ int main (int argc, char **argv)
 					}
 				}
 			}
+			/* Without a channel id nothing was erased or loaded in this pass: keep
+			   the masks on the screen where they are painted. A mode that changed
+			   is taken up in a later pass. */
+			if(!idok && omode>=0)
+			{
+				pmode=omode;
+				pmode43=omode43;
+			}
 			if(mask)
 			{
 				if (debug)
 					printf("[logomask] aspectratio = %d, pmode43 = %d\n", pmode, pmode43);
 				if(access("/tmp/.logomask_pause",0)!=-1)
 					continue;
+				/* the modes of this paint; -1 says that no paint is on the screen */
+				omode=pmode;
+				omode43=pmode43;
 				for(m=0; m<nmsk; m++)
 				{
 					if(valid[m])

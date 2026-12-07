@@ -385,7 +385,7 @@ int main (int argc, char **argv)
 					TrimString(tstr);
 					if(strlen(tstr))
 					{
-						if(strstr(tstr,actchan)!=NULL)
+						if(chan_line(tstr,(char *)actchan))
 						{
 							mask=1;
 							nmsk=0;
@@ -1064,7 +1064,7 @@ int main (int argc, char **argv)
 					TrimString(tstr);
 					if(strlen(tstr))
 					{
-						if(strstr(tstr,actchan)==NULL)
+						if(!chan_line(tstr,(char *)actchan))
 						{
 							fprintf(fh2,"%s\n",tstr);
 						}

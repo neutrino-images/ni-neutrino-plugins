@@ -57,3 +57,13 @@ int logomask_pid(const char *pidfile)
 	name[strcspn(name, "\n")] = 0;
 	return strcmp(name, "logomask") ? 0 : pid;
 }
+
+/* A line belongs to the channel whose id is its first field. The id anywhere
+   else in the line does not count: ids come without leading zeros, so one can
+   be the tail of another. */
+int chan_line(const char *line, const char *id)
+{
+	size_t n = strlen(id);
+
+	return n && !strncmp(line, id, n) && (line[n] == ',' || !line[n]);
+}
