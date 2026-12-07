@@ -241,7 +241,7 @@ static int autostart_on(int kind)
 
 int main (int argc, char **argv)
 {
-	int i,j,found=0,m,mask=1,kmode=1,pmode=0, lc=-1, changed=0, todo=1, help=1, help_changed=0, move=0, autost,astkind,tv,pmode43=-1,scr=1;
+	int i,j,found=0,m,mask=1,kmode=1,pmode=0, lc=-1, changed=0, todo=1, help=1, help_changed=0, move=0, autost,astkind,tv,pmode43=-1,scr=1,idle=0;
 	unsigned char actchan[20]=""/*,channel[128]=""*/;
 	FILE *fh,*fh2;
 	char *cpt1,*cpt2;
@@ -557,10 +557,15 @@ int main (int argc, char **argv)
 		autost=autostart_on(astkind);
 		while(!quit_signal && (rc!=KEY_EXIT) && (rc!=KEY_OK))
 		{
+			/* Without a key there is nothing to do but to paint the screen again:
+			   once a second when it is up to date, and else as soon as the paint
+			   that follows the last key is due. */
+			WaitRC(idle?1000:100);
 			rc=GetRCCode();
 			if((rc!=-1) && (rc!=KEY_EXIT) && (rc!=KEY_OK))
 			{
 				time(&t1);
+				idle=0;
 				move=0;
 				xxp=xp[amsk][pmode];
 				xxw=xw[amsk][pmode];
@@ -1134,6 +1139,7 @@ int main (int argc, char **argv)
 				}
 				help_changed=0;
 				memcpy(lfb, lbb, fix_screeninfo.line_length*var_screeninfo.yres);
+				idle=1;
 			}
 		}
 		/* a signal ends logoset like the exit key: nothing is saved */

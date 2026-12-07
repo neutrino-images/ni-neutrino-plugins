@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <errno.h>
 #include <locale.h>
+#include <poll.h>
 #include <fcntl.h>
 #include <ctype.h>
 #include <time.h>
@@ -48,6 +49,19 @@ int CloseRC(void)
 	while(RCKeyPressed());
 	close(rc);
 	return 1;
+}
+
+/* waits for input from the remote control, ms milliseconds at most */
+void WaitRC(int ms)
+{
+	struct pollfd pfd;
+
+	pfd.fd = rc;
+	pfd.events = POLLIN;
+	/* A device that reports an error may report input along with it that no
+	   read takes away. The wait stays as long then. */
+	if(poll(&pfd, 1, ms) > 0 && (pfd.revents & (POLLERR | POLLHUP | POLLNVAL)))
+		poll(NULL, 0, ms);
 }
 
 int RCKeyPressed(void)
