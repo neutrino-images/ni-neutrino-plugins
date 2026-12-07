@@ -19,6 +19,7 @@
 */
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 #include "util.h"
@@ -66,4 +67,20 @@ int chan_line(const char *line, const char *id)
 	size_t n = strlen(id);
 
 	return n && !strncmp(line, id, n) && (line[n] == ',' || !line[n]);
+}
+
+/* pzapit answers the question for a display mode with the number of the
+   mode, the last word of its answer. The masks are stored per mode, and for
+   a number that is none from 0 to max there are no masks. */
+int mode_number(const char *answer, int max)
+{
+	const char *word = strrchr(answer, ' ');
+	char *end;
+	long n;
+
+	word = word ? word + 1 : answer;
+	n = strtol(word, &end, 10);
+	if (end == word || *end || n < 0 || n > max)
+		return -1;
+	return (int)n;
 }

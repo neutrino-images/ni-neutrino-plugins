@@ -237,7 +237,9 @@ int main (int argc, char **argv)
 				TrimString(tstr);
 				if(strlen(tstr))
 				{
-					if(sscanf(tstr+strlen(tstr)-1,"%d",&pmode)!=1)
+					/* the masks are stored for eight aspect ratios: an answer that
+					   names none of them counts as no answer */
+					if((pmode=mode_number(tstr,7))<0)
 					{
 						pmode=0;
 					}

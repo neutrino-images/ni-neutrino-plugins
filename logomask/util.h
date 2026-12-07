@@ -27,4 +27,7 @@ int logomask_pid(const char *pidfile);
 /* 1 when the line of the config file holds the masks of the channel with this id */
 int chan_line(const char *line, const char *id);
 
+/* display mode that an answer of pzapit names, -1 when it names none from 0 to max */
+int mode_number(const char *answer, int max);
+
 #endif

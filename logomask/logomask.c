@@ -447,11 +447,9 @@ int main (int argc, char **argv)
 					TrimString(tstr);
 					if(strlen(tstr))
 					{
-						if(sscanf(tstr+strlen(tstr)-1,"%d",&i)!=1)
-						{
-							pmode=0;
-						}
-						else
+						/* an answer that names none of the eight aspect ratios the
+						   masks are stored for counts as no answer */
+						if((i=mode_number(tstr,7))>=0)
 						{
 							mchanged=(pmode!=i);
 							pmode=i;
@@ -470,11 +468,8 @@ int main (int argc, char **argv)
 						TrimString(tstr);
 						if(strlen(tstr))
 						{
-							if(sscanf(tstr+strlen(tstr)-1,"%d",&i)!=1)
-							{
-								pmode43=0;
-							}
-							else
+							/* likewise for the four 4:3 display modes */
+							if((i=mode_number(tstr,3))>=0)
 							{
 								mchanged43=(pmode43!=i);
 								pmode43=i;
