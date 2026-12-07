@@ -109,7 +109,7 @@ void cmd_signal(int signum)
    way cmd_signal() reaches the command and what it starts, and nothing else.
    out becomes the standard output of the command, -1 leaves that as it is.
    One command at a time; 0 when it could not be started. */
-static pid_t cmd_start(const char *cmd, int out)
+static pid_t spawn(const char *cmd, int out)
 {
 	struct sigaction sa;
 	sigset_t all, old;
@@ -145,9 +145,12 @@ static pid_t cmd_start(const char *cmd, int out)
 	return pid > 0 ? pid : 0;
 }
 
-/* Waits for the command that runs. Its status as waitpid() gives it, -1 when
-   there is none to get. */
-static int cmd_end(void)
+int cmd_start(const char *cmd)
+{
+	return spawn(cmd, -1) != 0;
+}
+
+int cmd_end(void)
 {
 	pid_t pid = cmd_group;
 	int status = -1;
@@ -175,7 +178,7 @@ FILE *cmd_open(const char *cmd)
 	/* the pipe is for this command, not for the ones after it */
 	fcntl(fd[0], F_SETFD, FD_CLOEXEC);
 	fcntl(fd[1], F_SETFD, FD_CLOEXEC);
-	if (!cmd_start(cmd, fd[1])) {
+	if (!spawn(cmd, fd[1])) {
 		close(fd[0]);
 		close(fd[1]);
 		return NULL;
