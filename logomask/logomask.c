@@ -414,7 +414,9 @@ int main (int argc, char **argv)
 			sleep(1);
 			if(quit)
 				break;
+			/* what this pass reads says whether a mode has changed */
 			mchanged=0;
+			mchanged43=0;
 			i=0;
 			if (have_bb_wget)
 				fh=run_cmd("wget -Y off -q -O - http://localhost/control/zapto?statussectionsd");
