@@ -490,7 +490,9 @@ int main (int argc, char **argv)
 									yyw=yw[lmode43][m][lmode];
 									make_color(TRANSP, &cmc);
 									RenderBox(xxp, yyp, xxp+abs(xxw), yyp+yyw, FILL,&cmc);
-									for(i=0;i<=yyw;i++)
+									/* a mask that is switched off has a negative width and is not on
+									   the screen: nothing to copy */
+									for(i=0;xxw>0 && i<=yyw;i++)
 									{
 										j=(yyp+i)*fix_screeninfo.line_length+(xxp<<2);
 										if((j+(xxw<<2))<=fix_screeninfo.line_length*var_screeninfo.yres)
@@ -634,7 +636,8 @@ int main (int argc, char **argv)
 			yyp=yp[pmode43][m][pmode];
 			yyw=yw[pmode43][m][pmode];
 			RenderBox(xxp, yyp, xxp+abs(xxw), yyp+yyw, FILL, &cmc);
-			for(i=0;i<=yyw;i++)
+			/* not for a mask that is switched off (negative width) */
+			for(i=0;xxw>0 && i<=yyw;i++)
 			{
 				j=(yyp+i)*fix_screeninfo.line_length+(xxp<<2);
 				if((j+(xxw<<2))<=fix_screeninfo.line_length*var_screeninfo.yres)
