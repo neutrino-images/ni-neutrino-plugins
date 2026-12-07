@@ -255,7 +255,9 @@ int main (int argc, char **argv)
 					TrimString(tstr);
 					if(strlen(tstr))
 					{
-						if(sscanf(tstr+strlen(tstr)-1,"%d",&pmode43)!=1)
+						/* the mode is the last word of the answer */
+						cpt1=strrchr(tstr,' ');
+						if(sscanf(cpt1?cpt1+1:tstr,"%d",&pmode43)!=1)
 						{
 							pmode43=-1;
 						}
@@ -263,13 +265,16 @@ int main (int argc, char **argv)
 				}
 				pclose(fh);
 			}
+			/* without the mode at hand there is none to put back at the end */
+			if(pmode43<0)
+			{
+				printf("logoset <no 4:3 mode from pzapit>\n");
+				return -1;
+			}
 			if(pmode43!=1)
 			{
-				if(pmode43>=0)
-				{
-					saved_vm43=pmode43;
-					atexit(restore_vm43);
-				}
+				saved_vm43=pmode43;
+				atexit(restore_vm43);
 				system("pzapit -vm43 1");
 			}
 		}
