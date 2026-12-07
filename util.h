@@ -24,4 +24,7 @@
 /* PID of the running logomask that the PID file names, 0 when it names none */
 int logomask_pid(const char *pidfile);
 
+/* 1 when the line of the config file holds the masks of the channel with this id */
+int chan_line(const char *line, const char *id);
+
 #endif
