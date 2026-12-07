@@ -192,8 +192,7 @@ int main (int argc, char **argv)
 			tdy=20;
 		}
 
-		system("pzapit -var > /tmp/logomaskset.stat");
-		if((fh=fopen("/tmp/logomaskset.stat","r"))!=NULL)
+		if((fh=popen("pzapit -var","r"))!=NULL)
 		{
 			if(fgets(tstr,500,fh))
 			{
@@ -206,13 +205,12 @@ int main (int argc, char **argv)
 					}
 				}
 			}
-			fclose(fh);
+			pclose(fh);
 		}
 	
 		if(tv>1)
 		{
-			system("pzapit -vm43 > /tmp/logomaskset.stat");
-			if((fh=fopen("/tmp/logomaskset.stat","r"))!=NULL)
+			if((fh=popen("pzapit -vm43","r"))!=NULL)
 			{
 				if(fgets(tstr,500,fh))
 				{
@@ -225,7 +223,7 @@ int main (int argc, char **argv)
 						}
 					}
 				}
-				fclose(fh);
+				pclose(fh);
 			}
 			if(pmode43!=1)
 				system("pzapit -vm43 1");
@@ -318,8 +316,7 @@ int main (int argc, char **argv)
 		}
 
 		memset(lbb, 0, fix_screeninfo.line_length*var_screeninfo.yres);
-		system("pzapit -gi > /tmp/logomask.chan");
-		if((fh=fopen("/tmp/logomask.chan","r"))!=NULL)
+		if((fh=popen("pzapit -gi","r"))!=NULL)
 		{
 			if(fgets(tstr, BUFSIZE, fh))
 			{
@@ -327,7 +324,7 @@ int main (int argc, char **argv)
 				if((cpt1=strchr(tstr,' '))!=NULL)
 					*cpt1=0;
 			}
-			fclose(fh);
+			pclose(fh);
 			if(strlen(tstr))
 			{
 				strcpy(actchan,tstr);
@@ -1041,7 +1038,6 @@ int main (int argc, char **argv)
 
 		close(fb);
 		CloseRC();
-		remove("/tmp/logomaskset.*");
 		system("logomask");
 		return 0;
 }
