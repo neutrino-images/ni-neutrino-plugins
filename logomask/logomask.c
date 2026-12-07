@@ -346,11 +346,11 @@ int main (int argc, char **argv)
 			mchanged=0;
 			i=0;
 			if (have_bb_wget)
-				system("wget -Y off -q -O /tmp/logomask.stat http://localhost/control/zapto?statussectionsd");
+				fh=popen("wget -Y off -q -O - http://localhost/control/zapto?statussectionsd","r");
 			else
-				system("wget -q -o /dev/null -Y off -O /tmp/logomask.stat http://localhost/control/zapto?statussectionsd");
+				fh=popen("wget -q -o /dev/null -Y off -O - http://localhost/control/zapto?statussectionsd","r");
 
-			if((fh=fopen("/tmp/logomask.stat","r"))!=NULL)
+			if(fh!=NULL)
 			{
 				if(fgets(tstr,500,fh))
 				{
@@ -360,15 +360,14 @@ int main (int argc, char **argv)
 						sscanf(tstr,"%d",&i);
 					}
 				}
-				fclose(fh);
+				pclose(fh);
 				if (debug)
 					printf("[logomask] (Sectionsd scanning is active: %i)\n", i);
 			}
 
 			if(i!=1)
 				continue;
-			system("pzapit -var > /tmp/logomaskset.stat");
-			if((fh=fopen("/tmp/logomaskset.stat","r"))!=NULL)
+			if((fh=popen("pzapit -var","r"))!=NULL)
 			{
 				if(fgets(tstr,500,fh))
 				{
@@ -387,13 +386,12 @@ int main (int argc, char **argv)
 						}
 					}
 				}
-				fclose(fh);
+				pclose(fh);
 			}
 
 			if(tv>1)
 			{
-				system("pzapit -vm43 > /tmp/logomaskset.stat");
-				if((fh=fopen("/tmp/logomaskset.stat","r"))!=NULL)
+				if((fh=popen("pzapit -vm43","r"))!=NULL)
 				{
 					if(fgets(tstr,500,fh))
 					{
@@ -412,14 +410,13 @@ int main (int argc, char **argv)
 							}
 						}
 					}
-					fclose(fh);
+					pclose(fh);
 				}
 				if (debug)
 					printf("[logomask] get pmode43 = %d\n", pmode43);
 			}
 
-			system("pzapit -gi > /tmp/logomask.chan");
-			if((fh=fopen("/tmp/logomask.chan","r"))!=NULL)
+			if((fh=popen("pzapit -gi","r"))!=NULL)
 			{
 				if(fgets(tstr, BUFSIZE, fh))
 				{
@@ -427,7 +424,7 @@ int main (int argc, char **argv)
 					if((cpt1=strchr(tstr,' '))!=NULL)
 						*cpt1=0;
 				}
-				fclose(fh);
+				pclose(fh);
 				if(strlen(tstr))
 				{
 					strcpy(actchan,tstr);
@@ -602,7 +599,6 @@ int main (int argc, char **argv)
 	munmap(lfb, fix_screeninfo.smem_len);
 	close(fb);
 	unlink(PID_FILE);
-	remove("/tmp/logomask.*");
 	exit(0);
 }
 
