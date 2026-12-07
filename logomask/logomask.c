@@ -250,6 +250,8 @@ int main (int argc, char **argv)
 				return EXIT_FAILURE;
 			}
 		}
+		/* SIGUSR1 toggles debug from here on; whether to fork is settled now */
+		int foreground = debug;
 		signal(SIGTERM, signal_handler);
 		signal(SIGUSR1, signal_handler);
 
@@ -257,26 +259,6 @@ int main (int argc, char **argv)
 		if (existing_pid) {
 			fprintf(stderr, "Running instance with PID %d.\n", existing_pid);
 			exit(EXIT_FAILURE);
-		}
-		if (!debug) {
-			pid_t pid = fork();
-			switch (pid) {
-			case -1: /* can't fork */
-				perror("fork");
-				return -1;
-			case 0: /* child, process becomes a daemon */
-				if (setsid() == -1) {
-					perror("setsid");
-					return -1;
-				}
-				chdir("/");
-				break;
-			default: /* parent returns to calling process */
-				f = fopen(PID_FILE, "w");
-				fprintf(f, "%d\n", pid);
-				fclose(f);
-				return 0;
-			}
 		}
 #if HAVE_CST_HARDWARE
 		printf("logomask Version %s for Coolstream\n",CL_VERSION);
@@ -333,6 +315,41 @@ int main (int argc, char **argv)
 		}
 
 		memset(lbb, 0, fix_screeninfo.line_length*var_screeninfo.yres);
+
+		/* Go to the background only here: a start that fails in the checks above
+		   ends with an error status and leaves no PID file. */
+		if (!foreground) {
+			/* the checks took time: another logomask may have started meanwhile */
+			if ((existing_pid = logomask_pid(PID_FILE))) {
+				fprintf(stderr, "Running instance with PID %d.\n", existing_pid);
+				exit(EXIT_FAILURE);
+			}
+			/* output still in the buffers would be written by both processes */
+			fflush(NULL);
+			pid_t pid = fork();
+			switch (pid) {
+			case -1: /* can't fork */
+				perror("fork");
+				return -1;
+			case 0: /* child, process becomes a daemon */
+				if (setsid() == -1) {
+					perror("setsid");
+					return -1;
+				}
+				chdir("/");
+				break;
+			default: /* parent returns to calling process */
+				f = fopen(PID_FILE, "w");
+				/* Without the file nothing finds the daemon to stop it. It has
+				   painted nothing yet and has nothing to clear away. */
+				if (!f || fprintf(f, "%d\n", pid) < 0 || fclose(f)) {
+					perror("logomask <write PID file>");
+					kill(pid, SIGKILL);
+					return -1;
+				}
+				return 0;
+			}
+		}
 
 	// if problem with config file return from plugin
 		wxh=var_screeninfo.xres>>1;
