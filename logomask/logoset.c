@@ -3,6 +3,7 @@
  *
  * (C) 2009 by SnowHead
  * (C) 2018 by GetAway
+ * Copyright (C) 2026 Tuxbox-Project (fixes)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -841,7 +842,7 @@ int main (int argc, char **argv)
 						{
 							if((fh=fopen(AST_FILE,"w"))!=NULL)
 							{
-								fprintf(fh, AST_TEXT);
+								fprintf(fh, "%s", AST_TEXT);
 								fclose(fh);
 								sleep(1);
 								chmod(AST_FILE, S_IRWXU | S_IRWXG | S_IRWXO);
