@@ -811,6 +811,8 @@ int main (int argc, char **argv)
 						if(nmsk<MAX_MASK)
 						{
 							todo=2;
+							/* deleting the last mask has switched the painting of the masks off */
+							mask=1;
 							changed=1;
 							kmode=1;
 							amsk=-1;
