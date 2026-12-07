@@ -25,7 +25,7 @@ jobs:
     # would be detached and the push would go nowhere.
     if: github.ref == 'refs/heads/master'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Move every submodule to the tip of its branch
         # bash explicitly: the default shell has no pipefail, and without
