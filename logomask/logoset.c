@@ -147,6 +147,14 @@ int rv=-1;
 	return rv;
 }
 
+/* signal that asks logoset to end, 0 for none */
+static volatile sig_atomic_t quit_signal = 0;
+
+static void quit_handler(int signum)
+{
+	quit_signal = signum;
+}
+
 /* 4:3 display mode to set again when the program ends, -1 for none */
 static int saved_vm43 = -1;
 
@@ -478,7 +486,16 @@ int main (int argc, char **argv)
 		}
 		time(&t1);
 		autost=autostart_on(astkind);
-		while((rc!=KEY_EXIT) && (rc!=KEY_OK))
+		/* The handlers are in place from here until the key loop is over: a
+		   signal they catch ends logoset like the exit key. The loop runs one
+		   command, the autostart switch on key 0: SIGTERM takes effect when it
+		   has returned, SIGINT is lost while it runs. Outside of the loop the
+		   signals keep the effect they had when logoset started: the commands
+		   that ask Neutrino run there, and one that does not come back must not
+		   keep SIGTERM from ending logoset. */
+		void (*on_term)(int) = signal(SIGTERM, quit_handler);
+		void (*on_int)(int) = signal(SIGINT, quit_handler);
+		while(!quit_signal && (rc!=KEY_EXIT) && (rc!=KEY_OK))
 		{
 			rc=GetRCCode();
 			if((rc!=-1) && (rc!=KEY_EXIT) && (rc!=KEY_OK))
@@ -1054,6 +1071,11 @@ int main (int argc, char **argv)
 				memcpy(lfb, lbb, fix_screeninfo.line_length*var_screeninfo.yres);
 			}
 		}
+		signal(SIGTERM, on_term);
+		signal(SIGINT, on_int);
+		/* a signal ends logoset like the exit key: nothing is saved */
+		if(quit_signal)
+			rc=KEY_EXIT;
 		if(rc==KEY_EXIT)
 		{
 			changed=0;
@@ -1124,7 +1146,9 @@ done:
 		close(fb);
 		CloseRC();
 		restore_vm43();
-		system("logomask");
+		/* not after a signal: that is in most cases part of a stop of Neutrino */
+		if(!quit_signal)
+			system("logomask");
 		return 0;
 }
 
