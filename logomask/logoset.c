@@ -146,14 +146,16 @@ int rv=-1;
 	return rv;
 }
 
+/* PID from the file; 0 without a file or without a number in it that names one process */
 int read_pid (char *pidfile)
 {
   FILE *fd;
-  int pid;
+  int pid = 0;
 
   if (!(fd=fopen(pidfile,"r")))
     return 0;
-  fscanf(fd,"%d", &pid);
+  if (fscanf(fd,"%d", &pid) != 1 || pid <= 1)
+    pid = 0;
   fclose(fd);
   return pid;
 }
