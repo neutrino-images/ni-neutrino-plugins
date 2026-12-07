@@ -319,7 +319,7 @@ int main (int argc, char **argv)
 			return -1;
 		}
 		
-		if(!(lfb = (unsigned char*)mmap(0, fix_screeninfo.smem_len, PROT_READ | PROT_WRITE, MAP_SHARED, fb, 0)))
+		if((lfb = (unsigned char*)mmap(0, fix_screeninfo.smem_len, PROT_READ | PROT_WRITE, MAP_SHARED, fb, 0)) == MAP_FAILED)
 		{
 			printf("logomask <mapping of Framebuffer failed>\n");
 			return -1;
