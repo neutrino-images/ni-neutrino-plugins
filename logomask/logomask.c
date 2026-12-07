@@ -75,10 +75,10 @@ int xpos=0,ypos=0,sdat=0,big=0,secs=1;
 int wxh, wyh;
 gpixel lpix;
 /* written by the signal handler, read by the main loop: the signal that ends
-   logomask, the debug switch, and whether logomask leads a process group */
-static volatile sig_atomic_t quit=0, debug=0, own_group=0;
+   logomask, and the debug switch */
+static volatile sig_atomic_t quit=0, debug=0;
 
-/* Notes the signal and passes it on to the commands that run; the main loop
+/* Notes the signal and passes it on to the command that runs; the main loop
    does the rest. */
 void signal_handler(int signum)
 {
@@ -88,24 +88,22 @@ void signal_handler(int signum)
 	}
 	if (!quit) {
 		quit = signum;
-		/* The group is logomask and the commands it runs: pass the signal on,
-		   so that a command the main loop waits for does not hold up the end. */
-		if (own_group)
-			kill(0, signum);
+		/* so that a command the main loop waits for does not hold up the end */
+		cmd_signal(signum);
 	}
 }
 
-/* popen() for reading, but no new command once a signal asked for the end */
+/* cmd_open(), but no new command once a signal asked for the end */
 static FILE *run_cmd(const char *cmd)
 {
 	FILE *fh;
 
 	if (quit)
 		return NULL;
-	fh = popen(cmd, "r");
+	fh = cmd_open(cmd);
 	/* a signal that came in before the command started has not reached it */
-	if (fh && quit && own_group)
-		kill(0, quit);
+	if (fh && quit)
+		cmd_signal(quit);
 	return fh;
 }
 
@@ -397,7 +395,6 @@ int main (int argc, char **argv)
 					perror("setsid");
 					return -1;
 				}
-				own_group = 1;
 				chdir("/");
 				/* Without its PID file nothing finds the daemon to stop it: it starts
 				   work when the parent says that the file is written, and ends when
@@ -455,7 +452,7 @@ int main (int argc, char **argv)
 						sscanf(tstr,"%d",&i);
 					}
 				}
-				pclose(fh);
+				cmd_close(fh);
 				if (debug)
 					printf("[logomask] (Sectionsd scanning is active: %i)\n", i);
 			}
@@ -478,7 +475,7 @@ int main (int argc, char **argv)
 						}
 					}
 				}
-				pclose(fh);
+				cmd_close(fh);
 			}
 
 			if(tv>1)
@@ -498,7 +495,7 @@ int main (int argc, char **argv)
 							}
 						}
 					}
-					pclose(fh);
+					cmd_close(fh);
 				}
 				if (debug)
 					printf("[logomask] get pmode43 = %d\n", pmode43);
@@ -514,7 +511,7 @@ int main (int argc, char **argv)
 					if((cpt1=strchr(tstr,' '))!=NULL)
 						*cpt1=0;
 				}
-				pclose(fh);
+				cmd_close(fh);
 				/* an answer that is empty or too long for a channel id says nothing
 				   about the channel: what is shown stays */
 				if(strlen(tstr) && strlen(tstr)<sizeof(actchan))

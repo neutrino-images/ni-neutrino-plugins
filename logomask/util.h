@@ -21,6 +21,8 @@
 #ifndef __UTIL_H__
 #define __UTIL_H__
 
+#include <stdio.h>
+
 /* PID of the running logomask that the PID file names, 0 when it names none */
 int logomask_pid(const char *pidfile);
 
@@ -29,5 +31,13 @@ int chan_line(const char *line, const char *id);
 
 /* display mode that an answer of pzapit names, -1 when it names none from 0 to max */
 int mode_number(const char *answer, int max);
+
+/* popen(cmd, "r") and pclose() with the command in a process group of its
+   own, for one command at a time */
+FILE *cmd_open(const char *cmd);
+int cmd_close(FILE *fh);
+
+/* for a signal handler: passes the signal on to the command that runs */
+void cmd_signal(int signum);
 
 #endif
