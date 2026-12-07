@@ -36,6 +36,11 @@ int mode_number(const char *answer, int max);
    own, for one command at a time */
 FILE *cmd_open(const char *cmd);
 int cmd_close(FILE *fh);
+/* system(cmd) the same way, as two calls: cmd_start() starts the command and
+   is 0 when it could not, cmd_end() waits for it. Its status as waitpid()
+   gives it, -1 when there is none to get. */
+int cmd_start(const char *cmd);
+int cmd_end(void);
 
 /* for a signal handler: passes the signal on to the command that runs */
 void cmd_signal(int signum);

@@ -153,6 +153,31 @@ static volatile sig_atomic_t quit_signal = 0;
 static void quit_handler(int signum)
 {
 	quit_signal = signum;
+	/* a command that does not come back must not hold up the end */
+	cmd_signal(signum);
+}
+
+/* popen(cmd, "r"), and system(cmd) below: no command is started after a signal
+   that asks logoset to end, and a command that runs gets that signal */
+static FILE *ask(const char *cmd)
+{
+	FILE *fh;
+
+	if(quit_signal || !(fh = cmd_open(cmd)))
+		return NULL;
+	/* a signal that came in before the command started has not reached it */
+	if(quit_signal)
+		cmd_signal(quit_signal);
+	return fh;
+}
+
+static int run(const char *cmd)
+{
+	if(quit_signal || !cmd_start(cmd))
+		return -1;
+	if(quit_signal)
+		cmd_signal(quit_signal);
+	return cmd_end();
 }
 
 /* 4:3 display mode to set again when the program ends, -1 for none */
@@ -162,12 +187,21 @@ static int saved_vm43 = -1;
 static void restore_vm43(void)
 {
 	char cmd[32];
+	void (*on_term)(int), (*on_int)(int);
 
 	if(saved_vm43 >= 0)
 	{
 		snprintf(cmd, sizeof(cmd), "pzapit -vm43 %d", saved_vm43);
 		saved_vm43 = -1;
-		system(cmd);
+		/* This command runs after a signal as well. One more signal while it
+		   runs ends logoset at once and leaves the command to put the mode
+		   back. */
+		on_term = signal(SIGTERM, SIG_DFL);
+		on_int = signal(SIGINT, SIG_DFL);
+		if(cmd_start(cmd))
+			cmd_end();
+		signal(SIGTERM, on_term);
+		signal(SIGINT, on_int);
 	}
 }
 
@@ -176,7 +210,7 @@ static void restore_vm43(void)
    there is one. */
 static int autostart_kind(void)
 {
-	if(access("/run/systemd/system", F_OK) == 0 && system("systemctl cat " AST_UNIT " >/dev/null 2>&1") == 0)
+	if(access("/run/systemd/system", F_OK) == 0 && run("systemctl cat " AST_UNIT " >/dev/null 2>&1") == 0)
 		return AST_SYSTEMD;
 	return (access(AST_DIR, W_OK) == 0) ? AST_SCRIPT : AST_NONE;
 }
@@ -184,7 +218,7 @@ static int autostart_kind(void)
 static int autostart_on(int kind)
 {
 	if(kind == AST_SYSTEMD)
-		return system("systemctl -q is-enabled " AST_UNIT " >/dev/null 2>&1") == 0;
+		return run("systemctl -q is-enabled " AST_UNIT " >/dev/null 2>&1") == 0;
 	if(kind == AST_SCRIPT)
 		return access(AST_FILE, X_OK) != -1;
 	return 0;
@@ -205,6 +239,11 @@ int main (int argc, char **argv)
 	int xp[MAX_MASK][8],yp[MAX_MASK][8],xw[MAX_MASK][8],yw[MAX_MASK][8],valid[MAX_MASK],cmc[MAX_MASK],xxp,xxw,yyp,yyw,nmsk=0,amsk=0;
 	double xs=1.0, ys=1.0;
 	time_t t1,t2;
+
+		/* From here on a signal ends logoset in order: it goes to its end at the
+		   next step, and the 4:3 mode is put back there. */
+		signal(SIGTERM, quit_handler);
+		signal(SIGINT, quit_handler);
 
 		for(j=0; j<MAX_MASK; j++)
 		{
@@ -230,7 +269,7 @@ int main (int argc, char **argv)
 			tdy=20;
 		}
 
-		if((fh=popen("pzapit -var","r"))!=NULL)
+		if((fh=ask("pzapit -var"))!=NULL)
 		{
 			if(fgets(tstr,500,fh))
 			{
@@ -245,12 +284,12 @@ int main (int argc, char **argv)
 					}
 				}
 			}
-			pclose(fh);
+			cmd_close(fh);
 		}
 	
 		if(tv>1)
 		{
-			if((fh=popen("pzapit -vm43","r"))!=NULL)
+			if((fh=ask("pzapit -vm43"))!=NULL)
 			{
 				if(fgets(tstr,500,fh))
 				{
@@ -265,8 +304,11 @@ int main (int argc, char **argv)
 						}
 					}
 				}
-				pclose(fh);
+				cmd_close(fh);
 			}
+			/* nothing is changed yet */
+			if(quit_signal)
+				return -1;
 			/* without the mode at hand there is none to put back at the end */
 			if(pmode43<0)
 			{
@@ -277,7 +319,7 @@ int main (int argc, char **argv)
 			{
 				saved_vm43=pmode43;
 				atexit(restore_vm43);
-				system("pzapit -vm43 1");
+				run("pzapit -vm43 1");
 			}
 		}
 
@@ -366,25 +408,27 @@ int main (int argc, char **argv)
 		/* Stop logomask and its unit only here: an error in the checks above leaves
 		   logomask running and a waiting start alone. */
 		int pid;
+		if(quit_signal)
+			goto done;
 		if ((pid = logomask_pid(PID_FILE))) {
 			if (kill(pid, SIGTERM) == 0) {
 				/* logomask takes its masks off the screen when it ends: paint after that */
-				for (i = 0; i < 50 && logomask_pid(PID_FILE) == pid; i++)
+				for (i = 0; i < 50 && !quit_signal && logomask_pid(PID_FILE) == pid; i++)
 					usleep(100000);
-				if (i < 50)
+				if (logomask_pid(PID_FILE) != pid)
 					printf("[logoset] logomask stopped\n");
-				else
+				else if (!quit_signal)
 					printf("[logoset] logomask PID %i has not ended yet\n", pid);
 			} else
 				printf("[logoset] could not stop logomask PID %i\n", pid);
 		}
 
 		/* a unit that waits out its start delay has no PID file to go by */
-		if(astkind==AST_SYSTEMD && system("systemctl stop " AST_UNIT " >/dev/null 2>&1"))
+		if(astkind==AST_SYSTEMD && run("systemctl stop " AST_UNIT " >/dev/null 2>&1") && !quit_signal)
 			printf("[logoset] could not stop " AST_UNIT "\n");
 
 		tstr[0]=0;
-		if((fh=popen("pzapit -gi","r"))!=NULL)
+		if((fh=ask("pzapit -gi"))!=NULL)
 		{
 			if(fgets(tstr, BUFSIZE, fh))
 			{
@@ -392,7 +436,7 @@ int main (int argc, char **argv)
 				if((cpt1=strchr(tstr,' '))!=NULL)
 					*cpt1=0;
 			}
-			pclose(fh);
+			cmd_close(fh);
 			/* zapit answers 0 when there is no current channel */
 			if(strlen(tstr) && strcmp(tstr,"0") && strlen(tstr)<sizeof(actchan))
 			{
@@ -456,6 +500,10 @@ int main (int argc, char **argv)
 			}
 		}
 
+		/* nothing is painted yet */
+		if(quit_signal)
+			goto done;
+
 		/* the masks are stored under the channel id: without it there is nothing to edit */
 		if(!strlen(actchan))
 		{
@@ -493,15 +541,6 @@ int main (int argc, char **argv)
 		}
 		time(&t1);
 		autost=autostart_on(astkind);
-		/* The handlers are in place from here until the key loop is over: a
-		   signal they catch ends logoset like the exit key. The loop runs one
-		   command, the autostart switch on key 0: SIGTERM takes effect when it
-		   has returned, SIGINT is lost while it runs. Outside of the loop the
-		   signals keep the effect they had when logoset started: the commands
-		   that ask Neutrino run there, and one that does not come back must not
-		   keep SIGTERM from ending logoset. */
-		void (*on_term)(int) = signal(SIGTERM, quit_handler);
-		void (*on_int)(int) = signal(SIGINT, quit_handler);
 		while(!quit_signal && (rc!=KEY_EXIT) && (rc!=KEY_OK))
 		{
 			rc=GetRCCode();
@@ -930,9 +969,9 @@ int main (int argc, char **argv)
 						if(astkind==AST_SYSTEMD)
 						{
 							if(autost)
-								system("systemctl disable " AST_UNIT " >/dev/null 2>&1");
+								run("systemctl disable " AST_UNIT " >/dev/null 2>&1");
 							else
-								system("systemctl enable " AST_UNIT " >/dev/null 2>&1");
+								run("systemctl enable " AST_UNIT " >/dev/null 2>&1");
 							autost=autostart_on(astkind);
 						}
 						else if(astkind==AST_SCRIPT)
@@ -1083,8 +1122,6 @@ int main (int argc, char **argv)
 				memcpy(lfb, lbb, fix_screeninfo.line_length*var_screeninfo.yres);
 			}
 		}
-		signal(SIGTERM, on_term);
-		signal(SIGINT, on_int);
 		/* a signal ends logoset like the exit key: nothing is saved */
 		if(quit_signal)
 			rc=KEY_EXIT;
@@ -1160,7 +1197,7 @@ done:
 		restore_vm43();
 		/* not after a signal: that is in most cases part of a stop of Neutrino */
 		if(!quit_signal)
-			system("logomask");
+			run("logomask");
 		return 0;
 }
 
