@@ -771,6 +771,9 @@ int main (int argc, char **argv)
 				{
 
 					case KEY_RED:
+						/* no mask left to delete */
+						if(nmsk<1)
+							break;
 						changed=1;
 						RenderBox(xxp, yyp, xxp+abs(xxw), yyp+yyw, FILL, make_color(TRANSP,&tp));
 						for(i=0;i<=yyw;i++)
