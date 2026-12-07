@@ -57,8 +57,13 @@ extern int FSIZE_SMALL;
 static unsigned char NCF_FILE[] = CONFIGDIR "/neutrino.conf";
 static unsigned char CFG_FILE[] = CONFIGDIR "/logomask.conf";
 static char TMP_FILE[] = CONFIGDIR "/logomask.conf.tmp";
-static unsigned char AST_FILE[] = "/var/etc/init.d/S99logomask-auto";
+#define AST_DIR "/var/etc/init.d"
+#define AST_UNIT "logomask.service"
+static unsigned char AST_FILE[] = AST_DIR "/S99logomask-auto";
 static unsigned char AST_TEXT[] = "#!/bin/sh\n(sleep 20; logomask) &\n";
+
+/* ways to start logomask at boot */
+enum {AST_NONE, AST_SCRIPT, AST_SYSTEMD};
 
 //freetype stuff
 unsigned char FONT[128] = FONTDIR "/neutrino.ttf";
@@ -169,13 +174,32 @@ static void restore_vm43(void)
 	}
 }
 
+/* logomask starts at boot through its unit where systemd runs the system and
+   the unit is installed, else through a script in the init directory, if
+   there is one. */
+static int autostart_kind(void)
+{
+	if(access("/run/systemd/system", F_OK) == 0 && system("systemctl cat " AST_UNIT " >/dev/null 2>&1") == 0)
+		return AST_SYSTEMD;
+	return (access(AST_DIR, W_OK) == 0) ? AST_SCRIPT : AST_NONE;
+}
+
+static int autostart_on(int kind)
+{
+	if(kind == AST_SYSTEMD)
+		return system("systemctl -q is-enabled " AST_UNIT " >/dev/null 2>&1") == 0;
+	if(kind == AST_SCRIPT)
+		return access(AST_FILE, X_OK) != -1;
+	return 0;
+}
+
 /******************************************************************************
  * logoset Main
  ******************************************************************************/
 
 int main (int argc, char **argv)
 {
-	int i,j,found=0,m,mask=1,kmode=1,pmode=0, lc=-1, changed=0, todo=1, help=1, help_changed=0, move=0, autost,tv,pmode43=-1,scr=1;
+	int i,j,found=0,m,mask=1,kmode=1,pmode=0, lc=-1, changed=0, todo=1, help=1, help_changed=0, move=0, autost,astkind,tv,pmode43=-1,scr=1;
 	unsigned char actchan[20]=""/*,channel[128]=""*/;
 	FILE *fh,*fh2;
 	char *cpt1,*cpt2;
@@ -252,6 +276,8 @@ int main (int argc, char **argv)
 				system("pzapit -vm43 1");
 			}
 		}
+
+		astkind=autostart_kind();
 
 		int pid;
 		if ((pid = read_pid(PID_FILE))) {
@@ -340,6 +366,12 @@ int main (int argc, char **argv)
 		}
 
 		memset(lbb, 0, fix_screeninfo.line_length*var_screeninfo.yres);
+
+		/* A unit that waits out its start delay has no PID file to go by. Stop the unit
+		   only here: an error in the checks above leaves a waiting start alone. */
+		if(astkind==AST_SYSTEMD && system("systemctl stop " AST_UNIT " >/dev/null 2>&1"))
+			printf("[logoset] could not stop " AST_UNIT "\n");
+
 		if((fh=popen("pzapit -gi","r"))!=NULL)
 		{
 			if(fgets(tstr, BUFSIZE, fh))
@@ -440,7 +472,7 @@ int main (int argc, char **argv)
 			}
 		}
 		time(&t1);
-		autost=access(AST_FILE, 1)!=-1;
+		autost=autostart_on(astkind);
 		while((rc!=KEY_EXIT) && (rc!=KEY_OK))
 		{
 			rc=GetRCCode();
@@ -861,20 +893,31 @@ int main (int argc, char **argv)
 					break;
 
 					case KEY_0:
-						if(autost)
+						if(astkind==AST_SYSTEMD)
 						{
-							remove(AST_FILE);
-							autost=!autost;
+							if(autost)
+								system("systemctl disable " AST_UNIT " >/dev/null 2>&1");
+							else
+								system("systemctl enable " AST_UNIT " >/dev/null 2>&1");
+							autost=autostart_on(astkind);
 						}
-						else
+						else if(astkind==AST_SCRIPT)
 						{
-							if((fh=fopen(AST_FILE,"w"))!=NULL)
+							if(autost)
 							{
-								fprintf(fh, "%s", AST_TEXT);
-								fclose(fh);
-								sleep(1);
-								chmod(AST_FILE, S_IRWXU | S_IRWXG | S_IRWXO);
+								remove(AST_FILE);
 								autost=!autost;
+							}
+							else
+							{
+								if((fh=fopen(AST_FILE,"w"))!=NULL)
+								{
+									fprintf(fh, "%s", AST_TEXT);
+									fclose(fh);
+									sleep(1);
+									chmod(AST_FILE, S_IRWXU | S_IRWXG | S_IRWXO);
+									autost=!autost;
+								}
 							}
 						}
 					break;
@@ -973,10 +1016,13 @@ int main (int argc, char **argv)
 					RenderString("Vol +  :  Transparenz erhöhen", tsx, tsy+=tdy, txw, LEFT, tsz, tcol);
 					RenderString("Vol -  :  Transparenz verringern", tsx, tsy+=tdy, txw, LEFT, tsz, tcol);
 					RenderString("Allgemein", tsx, tsy+=(2*tdy), txw, LEFT, tsz, tcol);
-					if(autost)
-						RenderString("0       :  Autostart von logomask ausschalten", tsx, tsy+=tdy, txw, LEFT, tsz, tcol);
-					else
-						RenderString("0       :  Autostart von logomask einschalten", tsx, tsy+=tdy, txw, LEFT, tsz, tcol);
+					if(astkind!=AST_NONE)
+					{
+						if(autost)
+							RenderString("0       :  Autostart von logomask ausschalten", tsx, tsy+=tdy, txw, LEFT, tsz, tcol);
+						else
+							RenderString("0       :  Autostart von logomask einschalten", tsx, tsy+=tdy, txw, LEFT, tsz, tcol);
+					}
 					RenderString("Help   :  Hilfetext ein/ausschalten", tsx, tsy+=tdy, txw, LEFT, tsz, tcol);
 					RenderString("Exit    :  Abbrechen", tsx, tsy+=tdy, txw, LEFT, tsz, tcol);
 					RenderString("OK     :  Speichern und Beenden", tsx, tsy+=tdy, txw, LEFT, tsz, tcol);
