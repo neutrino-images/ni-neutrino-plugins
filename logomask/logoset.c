@@ -945,7 +945,7 @@ int main (int argc, char **argv)
 							{
 								if(--m<0)
 								{
-									m=MAX_MASK;
+									m=MAX_MASK-1;
 								}
 							}
 							RenderBox(xxp, yyp, xxp+abs(xxw), yyp+yyw, FILL, (xxw>0)?&lpix:make_color(LRED,&tp));
