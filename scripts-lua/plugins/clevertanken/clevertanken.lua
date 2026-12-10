@@ -1,11 +1,32 @@
--- NI-CleverTanken v0.6.7 - NI-Neutrino Lua
+-- CleverTanken - Neutrino Lua
 -- Tankerkoenig data: CC BY 4.0 - https://creativecommons.tankerkoenig.de
+-- Copyright (C) 2026 Tuxbox-Project (configuration directory, version file)
 local n=neutrino()
 local json=require('cjson')
 local CA='/etc/ssl/certs/ca-certificates.crt'
-local TMP='/tmp/ni_clevertanken.json'
-local ZIPTMP='/tmp/ni_clevertanken_plz.json'
-local CONF='/var/tuxbox/config/clevertanken.conf'
+local TMP='/tmp/clevertanken.json'
+local ZIPTMP='/tmp/clevertanken_plz.json'
+-- The version lives in <dir>/<name>/VERSION ("vX.Y.Z") beside the entry
+-- point <dir>/<name>.lua, so a renamed installation finds its own copy.
+local function read_version()
+  local script=debug.getinfo(1,'S').source:gsub('^@','')
+  local dir=script:match('^(.*)/[^/]*$') or '.'
+  local base=script:match('([^/]+)%.lua$') or 'clevertanken'
+  local f=io.open(dir..'/'..base..'/VERSION','r')
+  if not f then return nil end
+  local v=(f:read('*l') or ''):match('^%s*v?(%d+%.%d+%.%d+)')
+  f:close()
+  return v
+end
+local VERSION=read_version()
+local TITLE='CleverTanken'..(VERSION and ' '..VERSION or '')
+-- Neutrino exports its configuration directory, whose path depends on
+-- the build; the fallback serves builds without the DIR table.
+local config_dir='/var/tuxbox/config'
+if DIR and DIR.CONFIGDIR then
+  config_dir=DIR.CONFIGDIR
+end
+local CONF=config_dir..'/clevertanken.conf'
 local DEMO='00000000-0000-0000-0000-000000000002'
 local cfg={apikey=DEMO,location='Berlin (Demo)',lat=52.521,lng=13.438,radius=1.5,fuel='diesel',sort='price'}
 local fuels={'diesel','e5','e10'}
@@ -59,7 +80,7 @@ local function shellquote(s) return "'"..tostring(s):gsub("'", "'\\''").."'" end
 -- Dauerhafter Cache pro Standort, Radius und Kraftstoff.
 -- Global mindestens 60 s zwischen echten Tankerkoenig-API-Aufrufen;
 -- derselbe Datensatz wird maximal alle 300 s erneut angefordert.
-local CACHE='/var/tuxbox/config/clevertanken_cache.json'
+local CACHE=config_dir..'/clevertanken_cache.json'
 local GLOBAL_WAIT=60
 local SAME_WAIT=300
 local function cache_key()
@@ -126,7 +147,7 @@ local function fetch()
 end
 -- Lokale Preishistorie: je Tankstelle/Kraftstoff ein Messwert pro Abruf.
 -- Keine Hintergrundabfragen; Vergleich nur bei passenden Messungen vom Vortag.
-local HISTORY='/var/tuxbox/config/clevertanken_history.tsv'
+local HISTORY=config_dir..'/clevertanken_history.tsv'
 local MAX_HISTORY_AGE=8*86400
 local function station_id(s)
   return tostring(s.id or '')
@@ -262,7 +283,7 @@ local function lookup_postcode(plz)
   -- Nominatim ist nur Fallback, nicht fuer jede PLZ ein zweiter Aufruf.
   -- Hoechstens eine Anfrage pro Suche; User-Agent nach OSM-Nutzungsregeln.
   local url='https://nominatim.openstreetmap.org/search?postalcode='..plz..'&country=Germany&format=jsonv2&addressdetails=1&limit=5'
-  local results=postcode_json(url,'NI-CleverTanken/0.6.7 (NI-Neutrino community plugin)')
+  local results=postcode_json(url,'CleverTanken/'..(VERSION or '0')..' (Neutrino community plugin)')
   if type(results)=='table' then
     for _,item in ipairs(results) do
       local lat=coordinate(item.lat,90)
@@ -303,7 +324,7 @@ local function select_place(places,plz)
   local win
   local function draw()
     if win then win:hide();win=nil end
-    win=window('NI-CleverTanken 0.6.7 - Ort auswaehlen',
+    win=window(TITLE..' - Ort auswaehlen',
       {btnRed='Zurueck',btnGreen='Uebernehmen'})
     label(win,35,35,ww-70,45,'PLZ '..plz..': '..#places..' Orte gefunden')
     label(win,35,95,ww-70,40,'Mit AUF/AB waehlen, OK oder GRUEN bestaetigen.')
@@ -344,7 +365,7 @@ local function postcode_dialog()
   local win
   local function draw()
     if win then win:hide();win=nil end
-    win=window('NI-CleverTanken 0.6.7 - Standort suchen',
+    win=window(TITLE..' - Standort suchen',
       {btnRed='Abbrechen',btnGreen='Suchen',btnYellow='Loeschen'})
     label(win,35,55,ww-70,55,'Postleitzahl: '..plz..string.rep('_',5-#plz),COL.YELLOW)
     label(win,35,145,ww-70,55,'Ziffern 0-9 eingeben; GELB: letzte Ziffer loeschen')
@@ -382,7 +403,7 @@ local function postcode_dialog()
 end
 
 -- Favoriten separat speichern; API-Key bleibt ausschliesslich in clevertanken.conf.
-local FAVORITES='/var/tuxbox/config/clevertanken_favorites.json'
+local FAVORITES=config_dir..'/clevertanken_favorites.json'
 local MAX_FAVORITES=5
 local function load_favorites()
   local f=io.open(FAVORITES,'rb')
@@ -422,7 +443,7 @@ local function favorites_dialog()
   local win
   local function draw()
     if win then win:hide();win=nil end
-    win=window('NI-CleverTanken 0.6.7 - Favoriten',
+    win=window(TITLE..' - Favoriten',
       {btnRed='Zurueck',btnGreen='Speichern',btnYellow='Loeschen'})
     label(win,35,25,ww-70,40,'Gespeicherte Standorte: '..#items..'/'..MAX_FAVORITES)
     label(win,35,68,ww-70,35,'Aktuell: '..cfg.location)
@@ -508,7 +529,7 @@ local function settings()
   local message='OK: PLZ-Suche | BLAU: Favoriten | API-Key in Konfigurationsdatei.'
   local function draw()
     if win then win:hide();win=nil end
-    win=window('NI-CleverTanken 0.6.7 - Einstellungen',{btnRed='Zurueck',btnGreen='Radius +',btnYellow='Radius -',btnBlue='Favoriten'})
+    win=window(TITLE..' - Einstellungen',{btnRed='Zurueck',btnGreen='Radius +',btnYellow='Radius -',btnBlue='Favoriten'})
     label(win,35,30,ww-70,45,'Standort: '..cfg.location)
     label(win,35,90,ww-70,45,'Koordinaten: '..decimal(cfg.lat,5)..' / '..decimal(cfg.lng,5))
     label(win,35,150,ww-70,45,'Suchradius: '..cfg.radius..' km (1 bis 25 km)')
@@ -545,7 +566,7 @@ local function settings()
 end
 local function details(station)
   if not station then return end
-  local win=window('NI-CleverTanken 0.6.7 - Tankstellendetails',
+  local win=window(TITLE..' - Tankstellendetails',
                    {btnRed='Zurueck'})
   local function value(v)
     if v==nil or v=='' then return 'Keine Angabe' end
@@ -593,7 +614,7 @@ local function main()
     local pages=math.max(1,math.ceil((stations and #stations or 0)/perpage))
     if page>pages then page=pages end
     if stations and #stations>0 then selected=math.max(1,math.min(selected,#stations)) end
-    win=window('NI-CleverTanken 0.6.7'..(cfg.apikey==DEMO and ' - DEMO' or ''),{btnRed='Schliessen',btnGreen='Aktualisieren',btnYellow='Kraftstoff',btnBlue='Einstellungen'})
+    win=window(TITLE..(cfg.apikey==DEMO and ' - DEMO' or ''),{btnRed='Schliessen',btnGreen='Aktualisieren',btnYellow='Kraftstoff',btnBlue='Einstellungen'})
     label(win,35,20,ww-70,45,cfg.location..'  |  '..cfg.fuel:upper()..'  |  Umkreis '..cfg.radius..' km')
     -- Spaltenkoepfe an denselben X-Positionen wie die Datenfelder.
     label(win,35,75,math.floor(ww*.53),40,'Tankstelle')
