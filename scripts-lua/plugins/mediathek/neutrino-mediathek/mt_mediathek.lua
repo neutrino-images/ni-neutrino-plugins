@@ -791,7 +791,8 @@ function paintMtRightMenu()
 		local actentries = 0
 		local maxentries = 999999
 		local noDataOverall = false
-		local progress = createProgressWindow(l.searchTitleInfoMsg, { textOnly = true })
+		local aborted = false
+		local progress = createProgressWindow(string.format(l.searchTitleInfoMsg, 0, limit-1, l.searchTitleInfoAll) .. l.searchAbortHint, { textOnly = true })
 
 		while (actentries < maxentries) do
 			local displayStart = start
@@ -863,7 +864,16 @@ function paintMtRightMenu()
 				if progress then
 					local current = (maxentries > 0) and math.min(actentries, maxentries) or actentries
 					local maxForBar = (maxentries > 0) and maxentries or math.max(current, 1)
-					progress:update(current, maxForBar, string.format(l.searchTitleInfoMsg, displayStart, endentries, tostring(totalentries)))
+					progress:update(current, maxForBar, string.format(l.searchTitleInfoMsg, displayStart, endentries, tostring(totalentries)) .. l.searchAbortHint)
+				end
+
+				-- HOME/EXIT: stop here and keep what was found so far.
+				-- Read the input after the last page too, so a late EXIT
+				-- does not close the plugin afterwards.
+				if searchAbortRequested() and (actentries < maxentries) then
+					aborted = true
+					H.printf("[neutrino-mediathek] bufferEntries: aborted by user after %d of %d entries", actentries, maxentries)
+					break
 				end
 			end -- while
 			if progress then progress:close() end
@@ -879,7 +889,7 @@ function paintMtRightMenu()
 			mtBuffer[1] = {
 				channel = '',
 				theme = '',
-				title = l.titleNotFound,
+				title = aborted and l.searchAborted or l.titleNotFound,
 				date = '',
 				time = '',
 				duration = '',
@@ -894,6 +904,9 @@ function paintMtRightMenu()
 			}
 		else
 			sortEntries(mtBuffer)
+			if aborted and (forcePluginExit ~= true) then
+				paintAnInfoBoxAndWait(string.format(l.searchAbortedPartial, mtBuffer_list_total), WHERE.CENTER, 2)
+			end
 		end
 
 		selectionChanged = false

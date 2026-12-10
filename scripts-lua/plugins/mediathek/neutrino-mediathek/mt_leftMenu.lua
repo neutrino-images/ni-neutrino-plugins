@@ -217,7 +217,7 @@ function themeMenu()
 		if (totalentries == 999999) then
 			totalentries = l.searchThemeInfoAll
 		end
-		local box = paintAnInfoBox(string.format(l.searchThemeInfoMsg, actentries, endentries, tostring(totalentries)), WHERE.CENTER)
+		local box = paintAnInfoBox(string.format(l.searchThemeInfoMsg, actentries, endentries, tostring(totalentries)) .. l.searchAbortHint, WHERE.CENTER)
 		if not j_table then
 			return MENU_RETURN.EXIT_ALL
 		end
@@ -241,6 +241,15 @@ function themeMenu()
 		actentries = actentries + limit
 		maxentries = j_table.head.total
 		G.hideInfoBox(box)
+
+		-- HOME/EXIT: cancel the theme search, back to the main view.
+		-- Read the input after the last page too, so a late EXIT
+		-- does not close the theme menu right away.
+		if searchAbortRequested() and (actentries < maxentries) then
+			H.printf("[neutrino-mediathek] themeMenu: aborted by user after %d of %d entries", actentries, maxentries)
+			restoreFullScreen(screen, true)
+			return
+		end
 	end -- up to max number of entries read
 	j = j - 1
 

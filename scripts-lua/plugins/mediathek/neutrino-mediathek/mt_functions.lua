@@ -9,6 +9,29 @@ function checkKillKey(msg)
 	end
 end
 
+-- Check whether the user wants to abort a running (paged) search.
+-- Reads all pending input without waiting, so keys pressed during a
+-- blocking download are seen too. KEY_HOME and KEY_EXIT both arrive
+-- as RC.home. TV/Radio/Standby abort as well (plugin exit).
+function searchAbortRequested()
+	if not (N and N.GetInput) then
+		return false
+	end
+	local abort = false
+	for _ = 1, 32 do
+		local msg = N:GetInput(0)
+		-- RC_timeout (-1) or RC_nokey (-2): nothing left in the queue
+		if (msg == nil) or (msg < 0) then
+			break
+		end
+		checkKillKey(msg)
+		if (msg == RC.home) or (forcePluginExit == true) then
+			abort = true
+		end
+	end
+	return abort
+end
+
 function killPlugin(id)
 	if (id == 'standby') then
 		M:postMsg(POSTMSG.STANDBY_ON)
