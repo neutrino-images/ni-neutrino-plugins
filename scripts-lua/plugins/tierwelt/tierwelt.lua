@@ -128,7 +128,7 @@ function epgInfo (xres, yres, aspectRatio, framerate)
 	if dy >  SCREEN.END_X - SCREEN.OFF_X - 20 then
 		dy = SCREEN.END_X - SCREEN.OFF_X - 20
 	end
-	local wh = cwindow.new{x=x, y=y, dx=dx, dy=dy, title="", icon=tierwelt, has_shadow="true", show_header="true", show_footer="false"};  -- with out footer
+	local wh = cwindow.new{x=x, y=y, dx=dx, dy=dy, title="TIERWELT live", icon=tierwelt, has_shadow="true", show_header="true", show_footer="false"};  -- with out footer
 	dy = dy + wh:headerHeight()
 
 	local ct = ctext.new{parent=wh, x=20, y=0, dx=0, dy=dy, text = epg, font_text=FONT['MENU'], mode = "ALIGN_SCROLL | DECODE_HTML"};
@@ -321,7 +321,7 @@ function play_film(f)
 end
 
 function selectmenu(rubriken)
-	local sm = menu.new{name="", icon=tierwelt}
+	local sm = menu.new{name="TIERWELT live", icon=tierwelt}
 	sm:addItem{type="separator"}
 	sm:addItem{type="back"}
 	if #rubriken.kanaele > 0 then
