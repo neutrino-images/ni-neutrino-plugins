@@ -5,15 +5,15 @@ plugin_DATA = \
 	tierwelt.lua \
 	tierwelt_hint.png
 
-# doesn't work; see below
-#logodir = $(ICONSDIR)/logo
+# The channel logo is named after the channel, with a space in it. Automake's
+# DATA rules split their file lists at spaces, so a logo_DATA would install
+# "TIERWELT" and "live.png"; install it here, quoted, the way they would.
+logodir = $(ICONSDIR)/logo
+logo = TIERWELT live.png
 
-#logo_DATA = \
-#	TIERWELT live.png
+install-data-local:
+	$(MKDIR_P) '$(DESTDIR)$(logodir)'
+	$(INSTALL_DATA) '$(srcdir)/$(logo)' '$(DESTDIR)$(logodir)/$(logo)'
 
-# workaround to install channellogo with space in filename
-install-exec-local:
-	install -D -m 0755 $(srcdir)/"TIERWELT live.png" $(DESTDIR)$(ICONSDIR)/logo/"TIERWELT live.png"
-
-uninstall-hook:
-	rm -f $(DESTDIR)$(ICONSDIR)/logo/"TIERWELT live.png"
+uninstall-local:
+	rm -f '$(DESTDIR)$(logodir)/$(logo)'
