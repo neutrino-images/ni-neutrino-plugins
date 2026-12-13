@@ -85,8 +85,8 @@ else
 SUBDIRS += stb-startup
 endif
 endif
-if ENABLE_TIERWELT_TV
-SUBDIRS += tierwelt-tv
+if ENABLE_TIERWELT
+SUBDIRS += tierwelt
 endif
 if ENABLE_USERBOUQUETS
 SUBDIRS += userbouquets

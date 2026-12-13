@@ -361,11 +361,11 @@ AC_ARG_ENABLE(stb_startup,
 	[enable_stb_startup="$enable_all"])
 AM_CONDITIONAL(ENABLE_STB_STARTUP, test "$enable_stb_startup" = "yes")
 
-AC_ARG_ENABLE(tierwelt_tv,
-	AS_HELP_STRING([--enable-tierwelt_tv], [enable tierwelt-tv @<:@default=yes@:>@]),
-	[enable_tierwelt_tv="$enableval"],
-	[enable_tierwelt_tv="$enable_all"])
-AM_CONDITIONAL(ENABLE_TIERWELT_TV, test "$enable_tierwelt_tv" = "yes")
+AC_ARG_ENABLE(tierwelt,
+	AS_HELP_STRING([--enable-tierwelt], [enable tierwelt @<:@default=yes@:>@]),
+	[enable_tierwelt="$enableval"],
+	[enable_tierwelt="$enable_all"])
+AM_CONDITIONAL(ENABLE_TIERWELT, test "$enable_tierwelt" = "yes")
 
 AC_ARG_ENABLE(userbouquets,
 	AS_HELP_STRING([--enable-userbouquets], [enable userbouquets @<:@default=yes@:>@]),
@@ -580,7 +580,7 @@ scripts-lua/plugins/rss/Makefile
 scripts-lua/plugins/spiegel-tv-doc/Makefile
 scripts-lua/plugins/stb-startup/Makefile
 scripts-lua/plugins/stb-startup-ddt/Makefile
-scripts-lua/plugins/tierwelt-tv/Makefile
+scripts-lua/plugins/tierwelt/Makefile
 scripts-lua/plugins/userbouquets/Makefile
 scripts-lua/plugins/webradio/Makefile
 scripts-lua/plugins/webtv/Makefile
