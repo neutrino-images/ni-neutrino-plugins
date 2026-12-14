@@ -317,19 +317,32 @@ function epgInfo(xres, yres, aspectRatio, framerate)
 	wh:hide()
 end
 
--- live: for a stream, which has no length of its own, a table with the
--- start and end of the programme on air, or an empty one; the infobar
--- shows the progress of that programme then; neutrino knows setLive()
--- from Lua API 1.116
+-- whether neutrino has Lua API major.minor or a later one
+function api_at_least(major, minor)
+	if type(APIVERSION) ~= "table" then return false end
+	local ma, mi = tonumber(APIVERSION.MAJOR) or 0, tonumber(APIVERSION.MINOR) or 0
+	return ma > major or (ma == major and mi >= minor)
+end
+
+-- live: for a stream, which has no length of its own, its schedule from
+-- the programme on air on, as { {start, end, title}, ... }; the infobar
+-- shows the progress and the titles of the programme on air then, and
+-- goes on with the next one. Neutrino knows setLive() from Lua API
+-- 1.116, with a schedule from 1.117; in between, only the programme on
+-- air at the start is handed over.
 function play(title, url, info1, info2, live)
 	if vPlay == nil then
 		vPlay = video.new()
 	end
 	if vPlay.setLive then
-		if live then
-			vPlay:setLive(true, live.start or 0, live.stop or 0)
-		else
+		if live == nil then
 			vPlay:setLive(false)
+		elseif api_at_least(1, 117) then
+			vPlay:setLive(true, live)
+		elseif live[1] then
+			vPlay:setLive(true, live[1][1], live[1][2])
+		else
+			vPlay:setLive(true)
 		end
 	end
 	vPlay:setInfoFunc("epgInfo")
@@ -343,9 +356,13 @@ function play_stream(ch)
 	local p, i = programme_at(progs, os.time())
 	local info1, info2 = "", ""
 	local live = {}
-	if p then
-		live.start = tonumber(p.startUtc)
-		live.stop = tonumber(p.endUtc) or (progs[i+1] and tonumber(progs[i+1].startUtc))
+	for k = i or #progs + 1, #progs do
+		local q = progs[k]
+		local start = tonumber(q.startUtc)
+		local stop = tonumber(q.endUtc) or (progs[k+1] and tonumber(progs[k+1].startUtc))
+		if start and stop and stop > start then
+			live[#live+1] = {start, stop, str(q.title) or ""}
+		end
 	end
 	if p and str(p.title) then
 		info1 = hhmm(p.startUtc) .. " " .. p.title
