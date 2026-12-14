@@ -241,6 +241,12 @@ AC_ARG_ENABLE(clevertanken,
 	[enable_clevertanken="$enable_all"])
 AM_CONDITIONAL(ENABLE_CLEVERTANKEN, test "$enable_clevertanken" = "yes")
 
+AC_ARG_ENABLE(dailyme,
+	AS_HELP_STRING([--enable-dailyme], [enable dailyme @<:@default=yes@:>@]),
+	[enable_dailyme="$enableval"],
+	[enable_dailyme="$enable_all"])
+AM_CONDITIONAL(ENABLE_DAILYME, test "$enable_dailyme" = "yes")
+
 AC_ARG_ENABLE(epgfilter,
 	AS_HELP_STRING([--enable-epgfilter], [enable epgfilter @<:@default=yes@:>@]),
 	[enable_epgfilter="$enableval"],
@@ -557,6 +563,7 @@ scripts-lua/plugins/2webTVxml/Makefile
 scripts-lua/plugins/add-locale/Makefile
 scripts-lua/plugins/ard_mediathek/Makefile
 scripts-lua/plugins/clevertanken/Makefile
+scripts-lua/plugins/dailyme/Makefile
 scripts-lua/plugins/epgfilter/Makefile
 scripts-lua/plugins/EPGscan-setup/Makefile
 scripts-lua/plugins/favorites2bin/Makefile

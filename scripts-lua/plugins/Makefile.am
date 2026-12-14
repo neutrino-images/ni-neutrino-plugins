@@ -12,6 +12,9 @@ endif
 if ENABLE_CLEVERTANKEN
 SUBDIRS += clevertanken
 endif
+if ENABLE_DAILYME
+SUBDIRS += dailyme
+endif
 if ENABLE_EPGFILTER
 SUBDIRS += epgfilter
 endif
