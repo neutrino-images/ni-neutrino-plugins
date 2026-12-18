@@ -18,7 +18,7 @@ local function read_config(path)
     if not cfg[k] or cfg[k] == '' then return nil, 'Eintrag fehlt: ' .. k end
   end
   if not cfg.server:match('^https?://') or cfg.server:find('[\r\n]') then
-    return nil, 'Ungueltige Serveradresse'
+    return nil, 'Ungültige Serveradresse'
   end
   cfg.server = cfg.server:gsub('/+$', '')
   return cfg
@@ -45,9 +45,9 @@ local function api_request(cfg, action, category_id, vod_id, series_id, stream_i
   if not mk then return nil, 'mktemp konnte nicht gestartet werden' end
   local tmp = mk:read('*l')
   mk:close()
-  if not tmp or tmp == '' then return nil, 'Keine temporaere Datei moeglich' end
+  if not tmp or tmp == '' then return nil, 'Keine temporäre Datei möglich' end
   local f, err = io.open(tmp, 'w')
-  if not f then os.remove(tmp); return nil, 'Temporaere Datei nicht moeglich: ' .. tostring(err) end
+  if not f then os.remove(tmp); return nil, 'Temporäre Datei nicht möglich: ' .. tostring(err) end
   -- curl config uses quoted strings with backslash and double quote escaping.
   local safe_url = url:gsub('\\', '\\\\'):gsub('"', '\\"')
   f:write('url = "', safe_url, '"\n')
@@ -58,9 +58,9 @@ local function api_request(cfg, action, category_id, vod_id, series_id, stream_i
   local body = pipe:read('*a')
   local ok = pipe:close()
   os.remove(tmp)
-  if not ok or body == '' then return nil, 'Keine gueltige HTTP-Antwort (Server/Netzwerk pruefen)' end
+  if not ok or body == '' then return nil, 'Keine gültige HTTP-Antwort (Server/Netzwerk prüfen)' end
   local parsed, data = pcall(json.decode, body)
-  if not parsed or type(data) ~= 'table' then return nil, 'Antwort ist kein gueltiges JSON' end
+  if not parsed or type(data) ~= 'table' then return nil, 'Antwort ist kein gültiges JSON' end
   return data
 end
 
@@ -107,9 +107,9 @@ local function atomic_json_write(path, data)
   local ok, encoded = pcall(json.encode, data)
   if not ok then return false, 'JSON-Kodierung fehlgeschlagen' end
   local mk = io.popen('mktemp ' .. shellquote(path .. '.XXXXXX'), 'r')
-  if not mk then return false, 'Temporäre Datei nicht moeglich' end
+  if not mk then return false, 'Temporäre Datei nicht möglich' end
   local tmp = mk:read('*l'); mk:close()
-  if not tmp or tmp == '' then return false, 'Temporäre Datei nicht moeglich' end
+  if not tmp or tmp == '' then return false, 'Temporäre Datei nicht möglich' end
   local f = io.open(tmp, 'w')
   if not f then os.remove(tmp); return false, 'Datei nicht beschreibbar' end
   f:write(encoded, '\n'); f:close()
@@ -138,7 +138,7 @@ local function load_profiles()
   local raw = f:read('*a'); f:close()
   local ok, data = pcall(json.decode, raw)
   if not ok or type(data) ~= 'table' or type(data.servers) ~= 'table' or #data.servers == 0 then
-    profiles_error = 'Serverprofile-Datei ungueltig (wird nicht ueberschrieben)'
+    profiles_error = 'Serverprofile-Datei ungültig (wird nicht überschrieben)'
     return false
   end
   local found, ids = {}, {}
@@ -146,7 +146,7 @@ local function load_profiles()
     if type(p) ~= 'table' or type(p.id) ~= 'number' or p.id < 1 or p.id % 1 ~= 0 or ids[p.id]
        or type(p.server) ~= 'string' or type(p.username) ~= 'string' or type(p.password) ~= 'string'
        or type(p.name) ~= 'string' then
-      profiles_error = 'Serverprofile-Daten ungueltig (werden nicht ueberschrieben)'
+      profiles_error = 'Serverprofile-Daten ungültig (werden nicht überschrieben)'
       return false
     end
     ids[p.id] = true
@@ -177,7 +177,7 @@ local function load_favorites()
   local raw = f:read('*a'); f:close()
   local ok, data = pcall(json.decode, raw)
   if not ok or type(data) ~= 'table' then
-    print('NI-XStreamity: Favoriten-Datei ungueltig, wird nicht ueberschrieben')
+    print('NI-XStreamity: Favoriten-Datei ungültig, wird nicht überschrieben')
     favorites_writable = false
     return false
   end
@@ -258,7 +258,7 @@ local function refresh_categories()
     categories = {}
     category_by_id = {}
     stream_cache = {}
-    print('NI-XStreamity: Statuspruefung: ' .. clean(err))
+    print('NI-XStreamity: Statusprüfung: ' .. clean(err))
   end
 end
 
@@ -278,15 +278,15 @@ local function settings_valid(s)
 end
 
 local function save_settings(s)
-  if not settings_valid(s) then return false, 'Ungueltige Serveradresse, Benutzername oder Passwort' end
+  if not settings_valid(s) then return false, 'Ungültige Serveradresse, Benutzername oder Passwort' end
   local server = trim(s.server):gsub('/+$', '')
   local username = trim(s.username)
   -- Use a private temp file in the same directory, then atomic rename.
   local mk = io.popen('mktemp ' .. shellquote(config_path .. '.XXXXXX'), 'r')
-  if not mk then return false, 'Temporäre Datei nicht moeglich' end
+  if not mk then return false, 'Temporäre Datei nicht möglich' end
   local tmp = mk:read('*l')
   mk:close()
-  if not tmp or tmp == '' then return false, 'Temporäre Datei nicht moeglich' end
+  if not tmp or tmp == '' then return false, 'Temporäre Datei nicht möglich' end
   local f = io.open(tmp, 'w')
   if not f then os.remove(tmp); return false, 'Konfigurationsdatei nicht beschreibbar' end
   local password = s.password_changed and s.password or cfg.password
@@ -366,10 +366,10 @@ function xs09_green(k, v)
     local entry = {stream_id=id, name=clean(s.name), container_extension=s.container_extension}
     favorites[#favorites+1] = entry
     favorites_index[id] = entry
-    print('NI-XStreamity: Favorit hinzugefuegt: ' .. clean(s.name))
+    print('NI-XStreamity: Favorit hinzugefügt: ' .. clean(s.name))
   end
   if not save_favorites() then
-    print('NI-XStreamity: Achtung, Favoritenaenderung nicht gespeichert')
+    print('NI-XStreamity: Achtung, Favoritenänderung nicht gespeichert')
   end
   -- Close menu so the favorite markers and favorite list can be rebuilt.
   state = 'rebuild_streams'
@@ -446,7 +446,7 @@ local function xs191_epg_detail_menu()
   local title = xs19_decode_base64(entry.title or ''):gsub('[\r\n]', ' ')
   local desc = xs19_decode_base64(entry.description or ''):gsub('[\r\n]', ' ')
   local m = menu.new{name='EPG: ' .. (title ~= '' and title or 'Ohne Titel')}
-  m:addItem{type='forwarder', name='Zurueck zur EPG-Liste', action='xs191_epg_detail_back'}
+  m:addItem{type='forwarder', name='Zurück zur EPG-Liste', action='xs191_epg_detail_back'}
   m:addItem{type='separatorline'}
   m:addItem{type='subhead', name=xs191_epg_time(entry)}
   m:addItem{type='separatorline'}
@@ -483,7 +483,7 @@ local function xs19_epg_menu()
     if type(data) == 'table' then epg_cache[id] = data else data = nil end
   end
   local m = menu.new{name='EPG: ' .. clean(channel.name)}
-  m:addItem{type='forwarder', name='Zurueck zur Senderliste', action='xs19_epg_back'}
+  m:addItem{type='forwarder', name='Zurück zur Senderliste', action='xs19_epg_back'}
   m:addItem{type='separatorline'}
   epg_entries = {}
   if not data then
@@ -514,7 +514,7 @@ local function xs19_epg_menu()
         action='xs191_epg_select', id=tostring(i)}
     end
     if #visible == 0 then m:addItem{type='subhead', name='Keine aktuellen oder kommenden Sendungen gefunden'} end
-    print('NI-XStreamity: get_simple_data_table: ' .. #listings .. ' Eintraege fuer Sender-ID ' .. id)
+    print('NI-XStreamity: get_simple_data_table: ' .. #listings .. ' Einträge für Sender-ID ' .. id)
   end
   m:exec()
   if state == 'live_epg' then state = 'streams' end
@@ -526,13 +526,13 @@ function xs06_stream(k, v)
   if not s then return MENU_RETURN.REPAINT end
   local url = stream_url(s)
   if not url then
-    print('NI-XStreamity: Ungueltige Stream-ID')
+    print('NI-XStreamity: Ungültige Stream-ID')
     return MENU_RETURN.REPAINT
   end
   if not player then
     local ok, result = pcall(function() return video.new() end)
     if not ok or not result then
-      print('NI-XStreamity: Videoplayer nicht verfuegbar')
+      print('NI-XStreamity: Videoplayer nicht verfügbar')
       return MENU_RETURN.REPAINT
     end
     player = result
@@ -543,7 +543,7 @@ function xs06_stream(k, v)
   -- Playback still runs INSIDE the callback, as in working version 0.6.1.
   if active_stream_menu then
     local hidden, hide_err = pcall(function() active_stream_menu:hide() end)
-    if not hidden then print('NI-XStreamity: Menue konnte nicht ausgeblendet werden') end
+    if not hidden then print('NI-XStreamity: Menü konnte nicht ausgeblendet werden') end
   end
   -- Match 0.5: start playback synchronously inside n_gui callback.
   local ok, status = pcall(function()
@@ -590,7 +590,7 @@ function xs11_changed(id, value)
     else
       settings[id] = tostring(value or '')
     end
-    settings_message = 'Aenderungen noch nicht gespeichert'
+    settings_message = 'Änderungen noch nicht gespeichert'
     state = 'settings_rebuild'
     return MENU_RETURN.EXIT_ALL
   end
@@ -621,7 +621,7 @@ end
 
 function xs11_test_settings()
   if not settings_valid(settings) then
-    settings_message = 'Ungueltige Serveradresse, Benutzername oder Passwort'
+    settings_message = 'Ungültige Serveradresse, Benutzername oder Passwort'
   else
     local test_cfg = {server=trim(settings.server):gsub('/+$', ''),
       username=trim(settings.username), password=settings.password_changed and settings.password or cfg.password}
@@ -640,7 +640,7 @@ end
 
 function xs11_save_settings()
   if not settings_valid(settings) then
-    settings_message = 'Ungueltige Serveradresse, Benutzername oder Passwort'
+    settings_message = 'Ungültige Serveradresse, Benutzername oder Passwort'
     state = 'settings_rebuild'
     return MENU_RETURN.EXIT_ALL
   end
@@ -709,17 +709,17 @@ end
 
 local function settings_menu()
   local m = menu.new{name='NI-XStreamity 0.20.7 - Server-Einstellungen'}
-  m:addItem{type='forwarder', name='Zurueck (ohne Speichern)',
+  m:addItem{type='forwarder', name='Zurück (ohne Speichern)',
     action='xs11_cancel_settings', id='cancel'}
   m:addItem{type='separatorline'}
   m:addItem{type='forwarder', name='Serveradresse bearbeiten',
     action='xs113_edit_field', id='server'}
   m:addItem{type='forwarder', name='Benutzername bearbeiten',
     action='xs113_edit_field', id='username'}
-  m:addItem{type='forwarder', name='Passwort aendern',
+  m:addItem{type='forwarder', name='Passwort ändern',
     action='xs113_edit_field', id='password', value='********'}
   m:addItem{type='subhead', name=settings.password_changed
-    and 'Neues Passwort vorgemerkt (nicht gespeichert)' or 'Passwort unveraendert'}
+    and 'Neues Passwort vorgemerkt (nicht gespeichert)' or 'Passwort unverändert'}
   m:addItem{type='separatorline'}
   m:addItem{type='forwarder', name='Verbindung testen',
     action='xs11_test_settings', id='test'}
@@ -736,7 +736,7 @@ local function editor_menu(field)
   local is_password = (field == 'password')
   local label = is_server and 'Serveradresse' or (is_password and 'Passwort' or 'Benutzername')
   local m = menu.new{name='NI-XStreamity 0.20.7 - ' .. label}
-  m:addItem{type='forwarder', name='Zurueck zu Einstellungen',
+  m:addItem{type='forwarder', name='Zurück zu Einstellungen',
     action='xs113_editor_back', id='back'}
   m:addItem{type='separatorline'}
   if is_password then
@@ -802,13 +802,13 @@ local function play_vod_movie(movie, source_menu)
   if not movie then return MENU_RETURN.REPAINT end
   local url = vod_movie_url(movie)
   if not url then
-    print('NI-XStreamity: Ungueltige Film-ID oder Dateiendung')
+    print('NI-XStreamity: Ungültige Film-ID oder Dateiendung')
     return MENU_RETURN.REPAINT
   end
   if not player then
     local ok, result = pcall(function() return video.new() end)
     if not ok or not result then
-      print('NI-XStreamity: Videoplayer nicht verfuegbar')
+      print('NI-XStreamity: Videoplayer nicht verfügbar')
       return MENU_RETURN.REPAINT
     end
     player = result
@@ -818,7 +818,7 @@ local function play_vod_movie(movie, source_menu)
   -- Keep playback inside the Neutrino callback, as in working v0.14.
   if source_menu then
     local hidden = pcall(function() source_menu:hide() end)
-    if not hidden then print('NI-XStreamity: Filmmenue konnte nicht ausgeblendet werden') end
+    if not hidden then print('NI-XStreamity: Filmmenü konnte nicht ausgeblendet werden') end
   end
   local ok, status = pcall(function()
     return player:PlayFile(title, url, 'NI-XStreamity Filme (VOD)', title)
@@ -889,10 +889,10 @@ end
 local function vod_info_fallback(movie, data, err)
   local m = menu.new{name='Filminfo: ' .. clean(movie.name)}
   m:addItem{type='forwarder', name='Film starten (OK)', action='xs15_vod_info_play', id='play'}
-  m:addItem{type='forwarder', name='Zurueck zur Filmliste', action='xs14_vod_info_back', id='back'}
+  m:addItem{type='forwarder', name='Zurück zur Filmliste', action='xs14_vod_info_back', id='back'}
   m:addItem{type='separatorline'}
   if not data then
-    m:addItem{type='subhead', name='Informationen nicht verfuegbar: ' .. clean(err)}
+    m:addItem{type='subhead', name='Informationen nicht verfügbar: ' .. clean(err)}
   else
     local info = type(data.info) == 'table' and data.info or {}
     local movie_data = type(data.movie_data) == 'table' and data.movie_data or {}
@@ -940,7 +940,7 @@ local function download_vod_cover(url, id)
   -- Never print the URL: providers may include tokens or credentials.
   local host = url:match('^https?://([^/%?#]+)') or ''
   if host == '' then
-    print('NI-XStreamity: Cover-Diagnose: URL ohne gueltigen Host')
+    print('NI-XStreamity: Cover-Diagnose: URL ohne gültigen Host')
     return nil
   end
   local path = '/tmp/ni_xstreamity_cover_' .. id .. '.img'
@@ -1052,7 +1052,7 @@ local function vod_info_overlay(movie, data, id)
   local ok, reason = pcall(function()
     local width, height = 1500, 760
     win = cwindow.new{x=160, y=100, dx=width, dy=height,
-      title='NI-XStreamity: ' .. title, btnRed='Film starten (OK)', btnGreen='Zurueck (EXIT)'}
+      title='NI-XStreamity: ' .. title, btnRed='Film starten (OK)', btnGreen='Zurück (EXIT)'}
     local reserved = win:headerHeight() + win:footerHeight()
     txt = ctext.new{parent=win, x=310, y=22, dx=width-340,
       dy=height-reserved-45, text=table.concat(details, '\n'),
@@ -1063,7 +1063,7 @@ local function vod_info_overlay(movie, data, id)
     win:paint()
   end)
   if not ok then
-    print('NI-XStreamity: Coveransicht nicht verfuegbar: ' .. tostring(reason))
+    print('NI-XStreamity: Coveransicht nicht verfügbar: ' .. tostring(reason))
     if win then pcall(function() win:hide() end) end
     if cover then os.remove(cover) end
     return false
@@ -1147,7 +1147,7 @@ function xs22_profile_new()
 end
 local function profiles_menu()
   local m = menu.new{name='NI-XStreamity 0.20.7 - Serverauswahl'}
-  m:addItem{type='forwarder', name='Zurueck zum Hauptmenue', action='xs22_profiles_back'}
+  m:addItem{type='forwarder', name='Zurück zum Hauptmenü', action='xs22_profiles_back'}
   m:addItem{type='separatorline'}
   if profiles_error then
     m:addItem{type='subhead', name=profiles_error}
@@ -1157,7 +1157,7 @@ local function profiles_menu()
         p.name .. ' (' .. p.server .. ')', id=tostring(p.id), action='xs22_profile_select'}
     end
     m:addItem{type='separatorline'}
-    m:addItem{type='forwarder', name='Neuen Server hinzufuegen', action='xs22_profile_new'}
+    m:addItem{type='forwarder', name='Neuen Server hinzufügen', action='xs22_profile_new'}
   end
   m:exec()
   if state == 'profiles' then state = 'home' end
@@ -1174,7 +1174,7 @@ local function home_menu()
   if expiry_status then m:addItem{type='subhead', name='Ablauf: ' .. expiry_status} end
   m:addItem{type='forwarder', name='Serverstatus aktualisieren', action='xs10_refresh', id='refresh'}
   m:addItem{type='forwarder', name='Server-Einstellungen', action='xs11_open_settings', id='settings'}
-  m:addItem{type='forwarder', name='Server wechseln / hinzufuegen', action='xs22_profiles_open', id='profiles'}
+  m:addItem{type='forwarder', name='Server wechseln / hinzufügen', action='xs22_profiles_open', id='profiles'}
   m:addItem{type='separatorline'}
   m:addItem{type='forwarder', name='Live-TV', action='xs13_open_live', id='live'}
   m:addItem{type='forwarder', name='Filme (VOD)', action='xs13_open_vod', id='vod'}
@@ -1211,7 +1211,7 @@ end
 
 local function vod_categories_menu()
   local m = menu.new{name='NI-XStreamity 0.20.7 - Filme (VOD)'}
-  m:addItem{type='forwarder', name='Zurueck zum Hauptmenue', action='xs13_vod_back', id='back'}
+  m:addItem{type='forwarder', name='Zurück zum Hauptmenü', action='xs13_vod_back', id='back'}
   m:addItem{type='separatorline'}
   if vod_error then
     m:addItem{type='subhead', name='Fehler: ' .. clean(vod_error)}
@@ -1241,14 +1241,14 @@ local function vod_movies_menu()
       vod_movie_cache[id] = movies
     else
       movies = nil
-      err = err or 'Ungueltige Filmliste'
+      err = err or 'Ungültige Filmliste'
     end
   end
   local m = menu.new{
     name='Filme: ' .. clean(category.category_name),
     btnBlue='Filminfo / Vorschau   |   OK: Film starten'
   }
-  m:addItem{type='forwarder', name='Zurueck zu Filmkategorien',
+  m:addItem{type='forwarder', name='Zurück zu Filmkategorien',
     action='xs131_vod_movies_back', id='back'}
   m:addItem{type='separatorline'}
   local movie_lookup = {}
@@ -1289,7 +1289,7 @@ end
 
 local function category_menu()
   local m = menu.new{name='NI-XStreamity 0.20.7 - Live TV'}
-  add_back(m, 'Zurueck zum Hauptmenue')
+  add_back(m, 'Zurück zum Hauptmenü')
   m:addKey{directkey=RC.yellow, id='favorites', action='xs08_favorites'}
   m:addItem{type='forwarder', name='Meine Favoriten (' .. #favorites .. ')', action='xs08_favorites', id='favorites'}
   m:addItem{type='separatorline'}
@@ -1305,7 +1305,7 @@ end
 local function streams_for(id)
   if stream_cache[id] then return stream_cache[id] end
   local data, err = api_request(cfg, 'get_live_streams', id)
-  if not data or type(data) ~= 'table' then return nil, err or 'Ungueltige Senderliste' end
+  if not data or type(data) ~= 'table' then return nil, err or 'Ungültige Senderliste' end
   stream_cache[id] = data
   return data
 end
@@ -1360,9 +1360,9 @@ end
 
 local function xs20_categories_menu()
   local m = menu.new{name='NI-XStreamity 0.20.7 - Mediathek (Test)'}
-  m:addItem{type='forwarder', name='Zurueck zum Hauptmenue', action='xs20_back_home'}
+  m:addItem{type='forwarder', name='Zurück zum Hauptmenü', action='xs20_back_home'}
   m:addItem{type='separatorline'}
-  m:addItem{type='subhead', name='Catch-up-Sender nach Kategorie pruefen'}
+  m:addItem{type='subhead', name='Catch-up-Sender nach Kategorie prüfen'}
   for _, c in ipairs(categories or {}) do
     m:addItem{type='forwarder', name=clean(c.category_name),
       id=tostring(c.category_id), action='xs20_select_category'}
@@ -1377,7 +1377,7 @@ local function xs20_channels_menu()
   if not category then state = 'catchup_categories'; return end
   local streams, err = streams_for(id)
   local m = menu.new{name='Catch-up: ' .. clean(category.category_name)}
-  m:addItem{type='forwarder', name='Zurueck zu Kategorien', action='xs20_back_categories'}
+  m:addItem{type='forwarder', name='Zurück zu Kategorien', action='xs20_back_categories'}
   m:addItem{type='separatorline'}
   catchup_lookup = {}
   catchup_count = 0
@@ -1445,11 +1445,11 @@ local function xs201_programs_menu()
   local sid = tostring(channel.stream_id or '')
   local data, err = api_request(cfg, 'get_simple_data_table', nil, nil, nil, sid)
   local m = menu.new{name='Archiv: ' .. clean(channel.name)}
-  m:addItem{type='forwarder', name='Zurueck zu Catch-up-Sendern', action='xs201_programs_back'}
+  m:addItem{type='forwarder', name='Zurück zu Catch-up-Sendern', action='xs201_programs_back'}
   m:addItem{type='separatorline'}
   catchup_programs = {}
   if type(data) ~= 'table' then
-    m:addItem{type='subhead', name='EPG nicht verfuegbar: ' .. clean(err)}
+    m:addItem{type='subhead', name='EPG nicht verfügbar: ' .. clean(err)}
   else
     local listings = type(data.epg_listings) == 'table' and data.epg_listings or data
     local now = os.time()
@@ -1480,7 +1480,7 @@ local function xs201_programs_menu()
     if #candidates == 0 then
       m:addItem{type='subhead', name='Keine abgeschlossenen Sendungen im Archivzeitraum'}
     end
-    print('NI-XStreamity: Catch-up: ' .. #candidates .. ' archivierte EPG-Eintraege')
+    print('NI-XStreamity: Catch-up: ' .. #candidates .. ' archivierte EPG-Einträge')
   end
   m:exec()
   if state == 'catchup_programs' then state = 'catchup_channels' end
@@ -1499,7 +1499,7 @@ function xs201_play_start()
   if not sid:match('^%d+$') then return MENU_RETURN.REPAINT end
   local duration = math.ceil((item.finish - item.start) / 60)
   if duration < 1 or duration > 1440 then
-    print('NI-XStreamity: Catch-up: ungueltige Sendungsdauer')
+    print('NI-XStreamity: Catch-up: ungültige Sendungsdauer')
     return MENU_RETURN.REPAINT
   end
   -- Xtream timeshift endpoint. Provider may require a different format.
@@ -1536,7 +1536,7 @@ local function xs201_play_menu()
   local m = menu.new{name='Catch-up: ' .. title}
   m:addItem{type='forwarder', name='Sendung abspielen (OK)',
     action='xs201_play_start'}
-  m:addItem{type='forwarder', name='Zurueck zur Sendungsliste',
+  m:addItem{type='forwarder', name='Zurück zur Sendungsliste',
     action='xs201_play_back'}
   m:addItem{type='separatorline'}
   m:addItem{type='subhead', name=os.date('%d.%m.%Y %H:%M', item.start) ..
@@ -1552,13 +1552,13 @@ local function xs20_diagnostic_menu()
   local channel = catchup_selected
   if not channel then state = 'catchup_channels'; return end
   local m = menu.new{name='Catch-up: ' .. clean(channel.name)}
-  m:addItem{type='forwarder', name='Zurueck zur Senderliste', action='xs20_diagnostic_back'}
+  m:addItem{type='forwarder', name='Zurück zur Senderliste', action='xs20_diagnostic_back'}
   m:addItem{type='separatorline'}
   m:addItem{type='subhead', name='Sender-ID: ' .. clean(channel.stream_id)}
   m:addItem{type='subhead', name='tv_archive: ' .. clean(channel.tv_archive)}
   m:addItem{type='subhead', name='tv_archive_duration: ' .. clean(channel.tv_archive_duration)}
   m:addItem{type='separatorline'}
-  m:addItem{type='subhead', name='Catch-up-Erkennung erfolgreich. Wiedergabe folgt in einer spaeteren Version.'}
+  m:addItem{type='subhead', name='Catch-up-Erkennung erfolgreich. Wiedergabe folgt in einer späteren Version.'}
   m:exec()
   if state == 'catchup_diagnostic' then state = 'catchup_channels' end
 end
@@ -1574,7 +1574,7 @@ local function streams_menu()
     name=is_favorites and 'Meine Favoriten' or ('Sender: ' .. clean(c.category_name)),
     btnGreen='Favorit +/-', btnYellow='Meine Favoriten', btnBlue='EPG anzeigen'
   }
-  add_back(m, 'Zurueck zu Kategorien')
+  add_back(m, 'Zurück zu Kategorien')
   -- Menu index 0 is the Back forwarder, index 1 the separator.
   -- Track all subsequent rows explicitly so getSelected() maps correctly.
   local row_index = 2
@@ -1682,10 +1682,10 @@ function xs17_play_episode(id)
   local ep = active_episode_lookup and active_episode_lookup[tostring(id or '')]
   if not ep then return MENU_RETURN.REPAINT end
   local url = xs17_episode_url(ep)
-  if not url then print('NI-XStreamity: Episode ohne gueltige ID/Endung'); return MENU_RETURN.REPAINT end
+  if not url then print('NI-XStreamity: Episode ohne gültige ID/Endung'); return MENU_RETURN.REPAINT end
   if not player then
     local ok, p = pcall(function() return video.new() end)
-    if not ok or not p then print('NI-XStreamity: Player nicht verfuegbar'); return MENU_RETURN.REPAINT end
+    if not ok or not p then print('NI-XStreamity: Player nicht verfügbar'); return MENU_RETURN.REPAINT end
     player = p
   end
   if active_series_menu then pcall(function() active_series_menu:hide() end) end
@@ -1714,7 +1714,7 @@ local function xs17_load_categories()
 end
 local function xs17_categories_menu()
   local m = menu.new{name='NI-XStreamity 0.19 - Serien'}
-  m:addItem{type='forwarder', name='Zurueck zum Hauptmenue', action='xs17_home'}
+  m:addItem{type='forwarder', name='Zurück zum Hauptmenü', action='xs17_home'}
   m:addItem{type='separatorline'}
   m:addItem{type='subhead', name=tostring(#series_categories) .. ' Serienkategorien'}
   for _, c in ipairs(series_categories) do
@@ -1733,7 +1733,7 @@ local function xs17_list_menu()
     else print('NI-XStreamity: Serienliste fehlgeschlagen: ' .. clean(err)); data = {} end
   end
   local m = menu.new{name='Serien: ' .. clean((series_category_by_id[cid] or {}).category_name)}
-  m:addItem{type='forwarder', name='Zurueck zu Serienkategorien', action='xs17_categories_back'}
+  m:addItem{type='forwarder', name='Zurück zu Serienkategorien', action='xs17_categories_back'}
   m:addItem{type='separatorline'}
   local lookup, rows = {}, {}
   local row_index = 2 -- back row + separator
@@ -1816,14 +1816,14 @@ local function xs18_series_info_menu()
   local cover = download_vod_cover(url, id)
   if not (cwindow and cwindow.new and ctext and ctext.new and cpicture and cpicture.new and RC) then
     if cover then os.remove(cover) end
-    print('NI-XStreamity: Serieninfo-GUI nicht verfuegbar')
+    print('NI-XStreamity: Serieninfo-GUI nicht verfügbar')
     state = 'series_list'; return
   end
   local win, txt
   local ok, reason = pcall(function()
     local width, height = 1500, 760
     win = cwindow.new{x=160, y=100, dx=width, dy=height,
-      title='NI-XStreamity: ' .. title, btnGreen='Zurueck (EXIT)'}
+      title='NI-XStreamity: ' .. title, btnGreen='Zurück (EXIT)'}
     local reserved = win:headerHeight() + win:footerHeight()
     txt = ctext.new{parent=win, x=310, y=22, dx=width-340,
       dy=height-reserved-45, text=table.concat(details, '\n'),
@@ -1868,7 +1868,7 @@ end
 local function xs17_seasons_menu()
   local data = xs17_get_info()
   local m = menu.new{name='Staffeln: ' .. clean(selected_series and selected_series.name)}
-  m:addItem{type='forwarder', name='Zurueck zu Serien', action='xs17_series_back'}
+  m:addItem{type='forwarder', name='Zurück zu Serien', action='xs17_series_back'}
   m:addItem{type='separatorline'}
   local nums = data and xs17_season_numbers(data) or {}
   for _, n in ipairs(nums) do
@@ -1884,7 +1884,7 @@ local function xs17_episodes_menu()
   local eps = data and type(data.episodes) == 'table' and data.episodes or {}
   local list = eps[tostring(selected_season)] or eps[selected_season] or {}
   local m = menu.new{name='Staffel ' .. tostring(selected_season) .. ': ' .. clean(selected_series and selected_series.name)}
-  m:addItem{type='forwarder', name='Zurueck zu Staffeln', action='xs17_seasons_back'}
+  m:addItem{type='forwarder', name='Zurück zu Staffeln', action='xs17_seasons_back'}
   m:addItem{type='separatorline'}
   active_episode_lookup = {}
   for i, ep in ipairs(list) do
@@ -1907,7 +1907,7 @@ end
 local function run_gui()
   local ok = pcall(require, 'n_gui')
   if not ok or not menu or not menu.new or not MENU_RETURN then
-    return nil, 'Neutrino-Menuebibliothek nicht verfuegbar'
+    return nil, 'Neutrino-Menübibliothek nicht verfügbar'
   end
   state = startup_needs_setup and 'settings' or 'home'
   if startup_needs_setup then
@@ -1962,7 +1962,7 @@ local function main()
   if needs_setup then
     -- Keep defaults in memory only. Do not create or overwrite a config file
     -- until the user explicitly chooses "Einstellungen speichern".
-    print('NI-XStreamity: ' .. tostring(err) .. ' - Server-Einstellungen oeffnen')
+    print('NI-XStreamity: ' .. tostring(err) .. ' - Server-Einstellungen öffnen')
     cfg = {server='http://example.com', username='example', password='example'}
     server_status = 'Nicht konfiguriert'
     account_status = 'Nicht konfiguriert'
@@ -1979,7 +1979,7 @@ local function main()
   if type(neutrino) == 'function' and type(SCREEN) == 'table' then
     return run_gui()
   end
-  print('Konsolenmodus: GUI ueber Neutrino-Pluginmenue starten.')
+  print('Konsolenmodus: GUI über Neutrino-Pluginmenü starten.')
   for i, c in ipairs(sorted_categories(categories)) do
     if i > 15 then break end
     print(string.format('%3d. %s [ID: %s]', i, clean(c.category_name), tostring(c.category_id)))
