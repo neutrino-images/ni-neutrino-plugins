@@ -26,7 +26,7 @@ function al_page_url(id)
 end
 
 function init()
-	Version = "0.26"
+	Version = "0.27"
 	CONF_PATH = "/var/tuxbox/config/"
 	if DIR and DIR.CONFIGDIR then
 		CONF_PATH = DIR.CONFIGDIR .. '/'
@@ -721,7 +721,7 @@ function getVideoUrlM3U8(m3u8_url)
 			allres[j] = nr
 			j=j+1
 		end
-		if minRes == 0 and j>1 then maxRes = math.min(unpack(allres)) end
+		if minRes == 0 and j>1 then maxRes = math.min((table.unpack or unpack)(allres)) end
 
 		for band, res1, res2, url in data:gmatch('BANDWIDTH=(%d+).-RESOLUTION=(%d+)x(%d+).-\n(.-)\n') do
 			if url and res1 then
