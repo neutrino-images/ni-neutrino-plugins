@@ -1,19 +1,54 @@
 <?xml version="1.0"?>
+<!-- streams and logos: https://streams.80s80s.de/ -->
 <webradios name="80s80s">
-	<webradio title="80s80s - Main Stream" url="https://streams.80s80s.de/web/mp3-192/streams.80s80s.de/" logo="https://images.80s80s.de/files/2025-08/80s80s.jpg?width=480" />
-	<webradio title="80s80s - Bowie" url="https://streams.80s80s.de/bowie/mp3-192/streams.80s80s.de/" logo="https://images.80s80s.de/files/media/image/file/80s80s-hero-bowie-16-9_1.jpg?width=480" />
-	<webradio title="80s80s - Depeche Mode (Radio For The Masses)" url="https://streams.80s80s.de/dm/mp3-192/streams.80s80s.de/" logo="https://images.80s80s.de/files/media/image/file/80s80s-hero-dm-16-9_1.jpg?width=480" />
-	<webradio title="80s80s - In the Mix" url="https://streams.80s80s.de/mix/mp3-192/streams.80s80s.de/" logo="https://images.80s80s.de/files/2021-04/website_teaser_80s80s_inthemix_16x9.png?width=480" />
-	<webradio title="80s80s - Italo Hits" url="https://streams.80s80s.de/italohits/mp3-192/streams.80s80s.de/" logo="https://images.80s80s.de/files/media/image/file/80s80s_italodisco_16x9.jpg?width=480" />
-	<webradio title="80s80s - Love" url="https://streams.80s80s.de/love/mp3-192/streams.80s80s.de/" logo="https://images.80s80s.de/files/media/image/file/80s80s-hero-love-16-9_1.jpg?width=480" />
-	<webradio title="80s80s - Maxis" url="https://streams.80s80s.de/maxis/mp3-192/streams.80s80s.de/" logo="https://images.80s80s.de/files/2021-06/80s80s_maxis_16x9.jpg?width=480" />
-	<webradio title="80s80s - Michael Jackson" url="https://streams.80s80s.de/mj/mp3-192/streams.80s80s.de/" logo="https://images.80s80s.de/files/media/image/file/80s80s-hero-jackson-16-9.jpg?width=480" />
-	<webradio title="80s80s - NDW" url="https://streams.80s80s.de/ndw/mp3-192/streams.80s80s.de/" logo="https://images.80s80s.de/files/media/image/file/80s80s-hero-ndw-16-9_2.jpg?width=480" />
-	<webradio title="80s80s - Partyhits" url="https://streams.80s80s.de/party/mp3-192/streams.80s80s.de/" logo="https://images.80s80s.de/files/media/image/file/80s80s_party_16x9.jpg?width=480" />
-	<webradio title="80s80s - Prince" url="https://streams.80s80s.de/100/mp3-192/streams.80s80s.de/" logo="https://images.80s80s.de/files/media/image/file/80s80s-hero-prince-16-9_1.jpg?width=480" />
-	<webradio title="80s80s - Rock" url="https://streams.80s80s.de/rock/mp3-192/streams.80s80s.de/" logo="https://images.80s80s.de/files/media/image/file/80s80s_rock_16x9.jpg?width=480" />
-	<webradio title="80s80s - Soul" url="https://streams.80s80s.de/soul/mp3-192/streams.80s80s.de/" logo="https://images.80s80s.de/files/2020-09/80s80s_funksoul_16x9.jpg?width=480" />
-	<webradio title="80s80s - Summerhits" url="https://streams.80s80s.de/summerhits/mp3-192/streams.80s80s.de/" logo="https://images.80s80s.de/files/2021-06/website_teaser_80s80s_summer_16x9.png?width=480" />
-	<webradio title="80s80s - Wave" url="https://streams.80s80s.de/wave/mp3-192/streams.80s80s.de/" logo="https://images.80s80s.de/files/media/image/file/80s80s_wave_16x9.jpg?width=480" />
-	<webradio title="80s80s - Christmas" url="https://streams.80s80s.de/christmas/mp3-192/streams.80s80s.de/" logo="https://images.80s80s.de/files/media/image/file/80s80s-xmas_16_9.jpg?width=480" />
+	<!-- main stream -->
+	<webradio title="80s80s - Real 80s Radio" url="https://streams.80s80s.de/web/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/5751bf51-9fb8-43b4-a246-c756d9695208/640x480_80s80s_colored.png" />
+	<!-- special interest -->
+	<webradio title="80s80s - Alternative" url="https://streams.80s80s.de/alternative/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/d2644373-fbab-4915-8ec9-20400de86103/80s80s_alternative_640x480.png" />
+	<webradio title="80s80s - Bowie" url="https://streams.80s80s.de/bowie/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/b91287c3-5228-46c3-9e86-02db4d4345b7/640x480_80s80s-Bowie_colored.png" />
+	<webradio title="80s80s - Breakdance" url="https://streams.80s80s.de/breakdance/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/c5b0f829-66fb-43e3-989c-aa7d4239510b/80s80s_breakdance_640x480.png" />
+	<webradio title="80s80s - Collins" url="https://streams.80s80s.de/collins/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/5751bf51-9fb8-43b4-a246-c756d9695208/640x480_80s80s_colored.png" />
+	<webradio title="80s80s - Dance" url="https://streams.80s80s.de/dance/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/5d3ec7cb-574d-4388-8d96-57a1e129ae58/80s80s_dance_640x480.png" />
+	<webradio title="80s80s - Dark Wave" url="https://streams.80s80s.de/darkwave/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/1e37e27d-da9d-44ba-9fa3-1aaa38c7ca7a/80s80s_dark-wave_640x480.png" />
+	<webradio title="80s80s - Depeche Mode (Radio For The Masses)" url="https://streams.80s80s.de/dm/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/fb7a99ed-bb25-438e-ad31-7678fb8ec080/640x480_80s80s-DM_colored.png" />
+	<webradio title="80s80s - Deutsch" url="https://streams.80s80s.de/deutsch/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/b4b223df-c3b9-4a7a-88ae-2546e6ae10b9/80s80s_deutsch_640x480.png" />
+	<webradio title="80s80s - Dinnerparty" url="https://streams.80s80s.de/dinnerparty/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/bf296515-784c-4974-9a8e-dcfd28e4e63a/80s80s_dinnerparty_640x480.png" />
+	<webradio title="80s80s - EBM" url="https://streams.80s80s.de/ebm/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/e6dd8973-8608-47c3-b00e-8d17b48f924c/80s80s_ebm_640x480.png" />
+	<webradio title="80s80s - Freestyle" url="https://streams.80s80s.de/freestyle/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/42a4f61c-ff9f-484e-8426-3c8b17887a70/80s80s_freestyle_640x480.png" />
+	<webradio title="80s80s - Games" url="https://streams.80s80s.de/games/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/5751bf51-9fb8-43b4-a246-c756d9695208/640x480_80s80s_colored.png" />
+	<webradio title="80s80s - HipHop" url="https://streams.80s80s.de/hiphop/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/76538329-4f36-48ae-994f-42f945e3d7c5/80s80s_hiphop_640x480.png" />
+	<webradio title="80s80s - In the Mix" url="https://streams.80s80s.de/mix/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/cd36ecf4-ec13-4d9c-bee1-bf6a57733e0f/80s80s_inthemix_640x480.png" />
+	<webradio title="80s80s - Italo Disco in the Mix" url="https://streams.80s80s.de/italodiscomix/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/7deecc18-5ee7-418a-9b33-1428c7b3c39a/80s80s_italoMix_640x480.png" />
+	<webradio title="80s80s - Italo Hits" url="https://streams.80s80s.de/italohits/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/cb481651-1d9d-4f4d-b80e-9c52bbaa11fd/80s80s_italodisco_640x480.png" />
+	<webradio title="80s80s - Livemusic" url="https://streams.80s80s.de/livemusic/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/f24488fb-9562-45a0-9f1f-b04a4cc294ea/80s80s_live_640x480.png" />
+	<webradio title="80s80s - Love" url="https://streams.80s80s.de/love/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/ea20b0fe-dd3f-4c4f-9f9a-8a95547d17b4/640x480_80s80s-Love_colored.png" />
+	<webradio title="80s80s - Maxis" url="https://streams.80s80s.de/maxis/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/fd1795a8-8c47-416a-a399-dba44d8edec2/80s80s_maxis_640x480.png" />
+	<webradio title="80s80s - Michael Jackson" url="https://streams.80s80s.de/mj/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/c09b9653-ef26-46ba-be38-adfb444464d2/80s80s_MJ_640x480.png" />
+	<webradio title="80s80s - NDW" url="https://streams.80s80s.de/ndw/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/50044ef6-e256-47cb-86c4-2fc3d21c8265/640x480_80s80s-NDW_colored.png" />
+	<webradio title="80s80s - Neo" url="https://streams.80s80s.de/neo/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/5751bf51-9fb8-43b4-a246-c756d9695208/640x480_80s80s_colored.png" />
+	<webradio title="80s80s - Partyhits" url="https://streams.80s80s.de/party/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/ad250cd8-2749-4de8-af74-d3cb7f0aa1a6/80s80s_party_640x480.png" />
+	<webradio title="80s80s - Popstories" url="https://streams.80s80s.de/popstories/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/29c58ea7-31d3-4618-8bfb-143ea90a28c8/80s80s_popstories_640x480.png" />
+	<webradio title="80s80s - Prince" url="https://streams.80s80s.de/100/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/7c6459a1-3e41-4248-8781-d2165f81b2e8/640x480_80s80s-Prince.png" />
+	<webradio title="80s80s - Queen" url="https://streams.80s80s.de/queen/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/79213a87-6300-487e-b7cb-ff925833a23f/80s80s_queen_640x480.png" />
+	<webradio title="80s80s - Reggae" url="https://streams.80s80s.de/reggae/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/8627b77a-cf3d-43f0-a545-90b3b28d8ef3/80s80s_reggae_640x480.png" />
+	<webradio title="80s80s - Rock" url="https://streams.80s80s.de/rock/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/3f092703-6f60-4a6c-8fda-ec0d3b46b512/80s80s_rock_640x480.png" />
+	<webradio title="80s80s - Romantic Rock" url="https://streams.80s80s.de/romanticrock/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/3bd3187d-4b25-41e9-b990-74deced3b090/80s80s_romanticRock_640x480.png" />
+	<webradio title="80s80s - Soul" url="https://streams.80s80s.de/soul/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/69496702-7f03-49ec-8cb5-be0d494f8652/80s80s_funksoul_640x480.png" />
+	<webradio title="80s80s - Soul Ballads" url="https://streams.80s80s.de/soulballads/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/12bee285-70ec-4d8a-8eac-110b9cce3c70/80s80s_soulBallads_640x480.png" />
+	<webradio title="80s80s - Summerhits" url="https://streams.80s80s.de/summerhits/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/c18bedc5-6fd4-40f8-bb91-304970511f18/80s80s_summer_640x480.png" />
+	<webradio title="80s80s - Synthiepop" url="https://streams.80s80s.de/synthiepop/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/5751bf51-9fb8-43b4-a246-c756d9695208/640x480_80s80s_colored.png" />
+	<webradio title="80s80s - Techno" url="https://streams.80s80s.de/techno/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/31657dc5-bcbf-4767-97e3-b2901e5f486f/80s80s_techno_640x480.png" />
+	<webradio title="80s80s - Wave" url="https://streams.80s80s.de/wave/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/1d46553b-ed19-4d91-a1df-13ba2ad0561f/80s80s_wave_640x480.png" />
+	<webradio title="80s80s - WGT (Wave-Gotik-Treffen)" url="https://streams.80s80s.de/wgt/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/9ac854d7-3e14-41e5-b138-614797ba3a92/80s80s_wgt_640x480.png" />
+	<webradio title="80s80s - Yacht Rock" url="https://streams.80s80s.de/yachtrock/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/1ea51088-c836-4c6e-a3b3-17e2456a08b6/80s80s_yachtRock_640x480.png" />
+	<!-- regional -->
+	<webradio title="80s80s - DAB" url="https://streams.80s80s.de/80s80sDAB/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/5751bf51-9fb8-43b4-a246-c756d9695208/640x480_80s80s_colored.png" />
+	<webradio title="80s80s - Baden-Württemberg" url="https://streams.80s80s.de/bawue/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/260a57a2-2968-49db-b196-475c868f331c/80s80s_bw_640x480.png" />
+	<webradio title="80s80s - Bayern" url="https://streams.80s80s.de/bayern/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/e97f4061-784a-4f30-bbcf-a3302e44b9f8/80s80s_bayern_640x480.png" />
+	<webradio title="80s80s - Hessen" url="https://streams.80s80s.de/hessen/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/55f85d80-e3a8-410d-b63f-cccdf9357015/80s80s_hessen_640x480.png" />
+	<webradio title="80s80s - Mecklenburg-Vorpommern" url="https://streams.80s80s.de/80s80sMV/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/77ea21a1-f8fa-4700-ae21-cb144b36e604/80s80s_mv_640x480.png" />
+	<webradio title="80s80s - Niedersachsen" url="https://streams.80s80s.de/nds/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/9ad22b8f-c22a-4242-a625-8687738d9dc5/80s80s_nds_640x480.png" />
+	<webradio title="80s80s - Nordrhein-Westfalen" url="https://streams.80s80s.de/nrw/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/33afea92-4e0d-42a7-8725-d892921f8d25/80s80s_nrw_640x480.png" />
+	<!-- xmas -->
+	<webradio title="80s80s - Christmas" url="https://streams.80s80s.de/christmas/mp3-192/streams.80s80s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/ca75d6ad-bdaf-49aa-87a2-e349c77b00e1/640x480_xmas_80s80s.png" />
 </webradios>

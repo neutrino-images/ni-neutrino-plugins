@@ -1,16 +1,42 @@
 <?xml version="1.0"?>
+<!-- streams and logos: https://streams.90s90s.de/ -->
 <webradios name="90s90s">
-	<webradio title="90s90s - Beat" url="https://streams.90s90s.de/main/mp3-192/streams.90s90s.de/" logo="https://images.90s90s.de/files/2024-02/90s90s_clubhits_1920x1080.jpg?width=480" />
-	<webradio title="90s90s - Boygroup" url="https://streams.90s90s.de/boygroup/mp3-192/streams.90s90s.de/" logo="https://images.90s90s.de/files/2024-02/90s90s_boygroups_1920x1080.jpg?width=480" />
-	<webradio title="90s90s - Dance" url="https://streams.90s90s.de/eurodance/mp3-192/streams.90s90s.de/" logo="https://images.90s90s.de/files/2024-02/90s90s_eurodance_1920x1080.jpg?width=480" />
-	<webradio title="90s90s - Grunge" url="https://streams.90s90s.de/grunge/mp3-192/streams.90s90s.de/" logo="https://images.90s90s.de/files/2024-02/90s90s_grunge_1920x1080.jpg?width=480" />
-	<webradio title="90s90s - HipHop deutsch" url="https://streams.90s90s.de/hiphop-german/mp3-192/streams.90s90s.de/" logo="https://images.90s90s.de/files/2024-02/90s90s_hiphop-de_1920x1080.jpg?width=480" />
-	<webradio title="90s90s - HipHop" url="https://streams.90s90s.de/hiphop/mp3-192/streams.90s90s.de/" logo="https://images.90s90s.de/files/2024-02/90s90s_hiphoprap_1920x1080.jpg?width=480" />
-	<webradio title="90s90s - Hits" url="https://streams.90s90s.de/pop/mp3-192/streams.90s90s.de/" logo="https://images.90s90s.de/files/2025-08/90s90s_90s90s-dab_16x9_2x.png?width=480" />
-	<webradio title="90s90s - In the mix" url="https://streams.90s90s.de/inthemix/mp3-192/streams.90s90s.de/" logo="https://images.90s90s.de/files/2024-02/90s90s_inthemix_1920x1080.jpg?width=480" />
-	<webradio title="90s90s - Lovesongs" url="https://streams.90s90s.de/love/mp3-192/streams.90s90s.de/" logo="https://images.90s90s.de/files/2024-02/90s90s_lovesongs_1920x1080.jpg?width=480" />
-	<webradio title="90s90s - RnB" url="https://streams.90s90s.de/rnb/mp3-192/streams.90s90s.de/" logo="https://images.90s90s.de/files/2024-02/90s90s_soul_rnb_1920x1080.jpg?width=480" />
-	<webradio title="90s90s - Summerhits" url="https://streams.90s90s.de/90s90s-sommerhits/mp3-192/streams.90s90s.de/" logo="https://images.90s90s.de/files/2024-02/90s90s_sommerhits_1920x1080.jpg?width=480" />
-	<webradio title="90s90s - Techno" url="https://streams.90s90s.de/techno/mp3-192/streams.90s90s.de/" logo="https://images.90s90s.de/files/2024-02/90s90s_techno_1920x1080.jpg?width=480" />
-	<webradio title="90s90s - Xmas" url="https://streams.90s90s.de/xmas/mp3-192/streams.90s90s.de/" logo="https://images.90s90s.de/files/2024-02/90s90s_xmas_1920x1080.jpg?width=480" />
+	<!-- main stream -->
+	<webradio title="90s90s - Real 90s Radio" url="https://streams.90s90s.de/pop/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/9f62bd44-ae35-48c2-beaa-edf328aa7acc/90s90s_hits_640x480.png" />
+	<!-- special interest -->
+	<webradio title="90s90s - 90s00s (Millennium-Radio)" url="https://streams.90s90s.de/90s00s/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/22e1524a-301a-4d98-93ac-356c31989664/90s90s_90s00s_640x480.png" />
+	<webradio title="90s90s - Boygroup" url="https://streams.90s90s.de/boygroup/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/e300c95c-696d-453c-8c7b-c42b12773987/90s90s_boygroups_640x480.png" />
+	<webradio title="90s90s - Britpop" url="https://streams.90s90s.de/britpop/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/638050b0-4f49-4170-b5fc-526326ce5297/90s90s_britpop_640x480.png" />
+	<webradio title="90s90s - Chill Out" url="https://streams.90s90s.de/chillout/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/27fa2afa-408d-4914-8300-e8d40436eeac/90s90s_chill-out_640x480.png" />
+	<webradio title="90s90s - Clubhits" url="https://streams.90s90s.de/main/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/5a374ba0-ee67-45f8-8a65-35c7c1da641e/90s90s_clubhits_640x480.png" />
+	<webradio title="90s90s - Dance" url="https://streams.90s90s.de/eurodance/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/8b4ce81f-3d7a-44bb-b7fc-41357d5a2fc7/90s90s_dance_640x480.png" />
+	<webradio title="90s90s - Dance Radio" url="https://streams.90s90s.de/danceradio/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/c50f7c1d-64d6-41c8-973c-23fe3f0fa4e5/90s90s_90s90s-dance-radio_640x480.png" />
+	<webradio title="90s90s - Dinnerparty" url="https://streams.90s90s.de/dinnerparty/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/2abb1fc8-d3fb-4f95-b05b-4807218d95d7/90s90s_dinnerparty_640x480.png" />
+	<webradio title="90s90s - Grunge" url="https://streams.90s90s.de/grunge/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/e33c5243-7cf8-4299-91e4-ac7fb4bf9809/90s90s_grunge_640x480.png" />
+	<webradio title="90s90s - HipHop" url="https://streams.90s90s.de/hiphop/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/e5ecca6b-ef34-449a-9866-db0220133f4f/90s90s_hiphoprap_640x480.png" />
+	<webradio title="90s90s - HipHop deutsch" url="https://streams.90s90s.de/hiphop-german/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/a5496d43-3d51-41a6-b589-083b8f7f64fb/90s90s_hiphop-de_640x480.png" />
+	<webradio title="90s90s - HipHop-Essentials by König Boris" url="https://streams.90s90s.de/koenigboris/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/9f62bd44-ae35-48c2-beaa-edf328aa7acc/90s90s_hits_640x480.png" />
+	<webradio title="90s90s - House" url="https://streams.90s90s.de/house/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/9fa085cd-2f0b-41f3-8ac5-831a1009f072/90s90s_house_640x480.png" />
+	<webradio title="90s90s - Ibiza" url="https://streams.90s90s.de/ibiza/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/2955165d-f324-4c54-a174-00efaeb71ce5/90s90s_ibiza_640x480.png" />
+	<webradio title="90s90s - In the mix" url="https://streams.90s90s.de/inthemix/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/5b5ec1bb-46df-4176-a714-4ac17a5471b3/90s90s_inthemix_640x480.jpg" />
+	<webradio title="90s90s - Loveparade" url="https://streams.90s90s.de/loveparade/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/8a6612de-d8f7-474e-8086-357eaa5fb2b9/90s90s_loveparade_640x480.png" />
+	<webradio title="90s90s - Lovesongs" url="https://streams.90s90s.de/love/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/c5b55d37-ba5a-4dee-9fbc-57bf2911d7ec/90s90s_lovesongs_640x480.png" />
+	<webradio title="90s90s - Mayday" url="https://streams.90s90s.de/mayday/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/b697243d-3639-45ba-82b5-99023d7ce4a3/90s90s_mayday_640x480.png" />
+	<webradio title="90s90s - Rave" url="https://streams.90s90s.de/RAVE/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/053737b7-9576-4bdd-8e50-0838b3d9de24/90s90s_rave_640x480.png" />
+	<webradio title="90s90s - Reggae" url="https://streams.90s90s.de/reggae/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/ecd51426-6159-4f5a-8172-2e7d799b16a4/90s90s_reggae_640x480.png" />
+	<webradio title="90s90s - RnB" url="https://streams.90s90s.de/rnb/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/013db4d8-25be-4280-9d34-a36356f581dd/90s90s_blackrnb_640x480.png" />
+	<webradio title="90s90s - RnB Ballads" url="https://streams.90s90s.de/rnbballads/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/4a440104-5a12-4c44-a1de-3ef706c91852/90s90s_rnb-ballads_640x480.png" />
+	<webradio title="90s90s - Rock" url="https://streams.90s90s.de/rock/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/46e5ae06-1f91-4c73-8890-9e5b663c21b5/90s90s_rock-de_640x480.png" />
+	<webradio title="90s90s - Summerhits" url="https://streams.90s90s.de/90s90s-sommerhits/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/3a8a4ec4-e621-4a45-9f81-c9d9d1ff47f1/90s90s_sommerhits_4x3_640x480.png" />
+	<webradio title="90s90s - Techno" url="https://streams.90s90s.de/techno/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/859c380a-da20-4341-9f30-1a5329a02d3e/90s90s_techno_640x480.png" />
+	<webradio title="90s90s - Techno-Essentials by Tom Wax" url="https://streams.90s90s.de/technoessentials/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/5d1659e8-d57c-42ca-ab60-13bf5d38f267/90s90s_techno-essentials_640x480.png" />
+	<webradio title="90s90s - Trance" url="https://streams.90s90s.de/trance/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/ea60b1d0-89f0-4f1d-bda0-4c997ff77a6b/90s90s_trance_640x480.png" />
+	<!-- regional -->
+	<webradio title="90s90s - DAB" url="https://streams.90s90s.de/dab-national/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/287665da-29f4-4f91-8878-2a9c5301881f/90s90s_90s90s-dab_640x480.png" />
+	<webradio title="90s90s - Baden-Württemberg" url="https://streams.90s90s.de/bawue/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/31f0cbf7-581e-4bb2-9065-dde696997796/90s90s_90s90s-bw_640x480.jpg" />
+	<webradio title="90s90s - Hessen" url="https://streams.90s90s.de/hessen/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/287bf768-f5bc-417d-8140-2ea20a2f7a92/90s90s_90s90s-hessen_640x480.png" />
+	<webradio title="90s90s - Nordrhein-Westfalen" url="https://streams.90s90s.de/nrw/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/dbd078d2-5b58-4c73-b2f2-3b9ea14aba0e/90s90s_90s90s-nrw_640x480.png" />
+	<webradio title="90s90s - Sachsen" url="https://streams.90s90s.de/sachsenradio/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/e2c073fa-76b8-4637-b67d-b0432c9fd930/90s90s_90s90s-sachsen_640x480.png" />
+	<!-- xmas -->
+	<webradio title="90s90s - Christmas" url="https://streams.90s90s.de/xmas/mp3-192/streams.90s90s.de/" logo="https://agginfo.quantumcast.cloud/m/rc/branding/fd0fc82e-fcb3-4540-bdea-25bb96ab18d2/90s90s_xmas_640x480.png" />
 </webradios>
